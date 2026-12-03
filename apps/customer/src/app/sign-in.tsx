@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AppError, Body, Button, Card, ErrorText, Field, GoogleSignInButton, H1, LanguagePicker, Muted, Screen, useAction, recordSignIn, useT } from '@amruta/app-core';
-import { GOOGLE_SIGNIN } from '../lib/env';
+import { GOOGLE_SIGNIN, STORE_REVIEW } from '../lib/env';
 import { getSupabase } from '../lib/supabase';
 import { markFreshSignIn } from '@amruta/app-core/src/lock';
 
@@ -63,7 +63,7 @@ export default function SignIn() {
           <ErrorText error={send.error} />
           <Button title={tr('Send code')} onPress={() => void send.run()} loading={send.busy} disabled={!email.trim()} />
           {GOOGLE_SIGNIN ? <GoogleSignInButton onSignedIn={signedIn} /> : null}
-          <Button small title={tr('App store reviewer? Sign in with a password')} variant="ghost" onPress={() => setReviewer(true)} />
+          {STORE_REVIEW ? <Button small title={tr('App store reviewer? Sign in with a password')} variant="ghost" onPress={() => setReviewer(true)} /> : null}
         </Card>
       ) : (
         <Card>

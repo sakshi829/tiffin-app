@@ -23,3 +23,6 @@ export const PRIVACY_URL = /^https:\/\/[A-Za-z0-9.-]+(\/[A-Za-z0-9._~\/-]*)?$/.t
 
 /** "on" shows Continue with Google (set up the Google provider in Supabase first: Setup step 20). */
 export const GOOGLE_SIGNIN = process.env.EXPO_PUBLIC_GOOGLE_SIGNIN === 'on';
+
+/** "on" shows the password sign-in for Play Store / App Store reviewers (Setup step 18.2). Off by default: the free setup has no store review. */
+export const STORE_REVIEW = process.env.EXPO_PUBLIC_STORE_REVIEW === 'on';

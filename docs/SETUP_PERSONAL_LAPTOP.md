@@ -376,7 +376,7 @@ Making new VAPID keys later means every browser must turn alerts on again, so ke
 ## 18. Languages, join requests, store review (Phase 8b)
 
 1. `npx supabase db push` (staging first).
-2. **Store-review login** (only if you publish to the Play Store or App Store, both paid; skip it for the free setup):
+2. **Store-review login** (only if you publish to the Play Store or App Store, both paid; skip it for the free setup). The customer app shows the reviewer's password sign-in only when built with `EXPO_PUBLIC_STORE_REVIEW=on` (EAS / Cloudflare variable); without it the link is hidden:
    1. Supabase → Authentication → Users → **Add user → Create new user** twice, with "Auto confirm" on:
       - `reviewer@<your domain or a new mailbox>` with a **long random password** (24+ characters, from your password manager);
       - `demo-owner@…` with any long password. Nobody signs in as this one; it only owns the demo kitchen.
