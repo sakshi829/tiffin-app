@@ -64,7 +64,7 @@ function SlotEditor({ slot }: { slot: MealSlotRow }) {
       <Muted>{tr('Now: {describeSlotTimes}', { describeSlotTimes: describeSlotTimes(slot) })}</Muted>
       <Field label={tr('Delivery time')} value={delivery} onChangeText={setDelivery} placeholder={tr('1:30 PM')}
         error={delivery && !parseTime(delivery) ? tr('e.g. 1:30 PM or 13:30') : null} />
-      <Chips label={tr('Extras / skip cutoff')} value={addonMode} onChange={setAddonMode} options={[
+      <Chips label={tr('Customers can skip or add extras until')} value={addonMode} onChange={setAddonMode} options={[
         { value: 'relative', label: 'Minutes before delivery' }, { value: 'fixed', label: 'Fixed time' },
       ]} />
       {addonMode === 'relative' ? (
@@ -73,7 +73,7 @@ function SlotEditor({ slot }: { slot: MealSlotRow }) {
       ) : (
         <Field label={tr('Cutoff time')} value={addonTime} onChangeText={setAddonTime} placeholder={tr('11:00 AM')} />
       )}
-      <Field label={tr('Location changes until (minutes before delivery)')} value={locMinutes} onChangeText={setLocMinutes}
+      <Field label={tr('Customers can change place until (minutes before delivery)')} value={locMinutes} onChangeText={setLocMinutes}
         numeric="integer" min={0} max={720} maxLength={3} />
       <SwitchRow label={tr('Serving this meal')} value={active} onValueChange={setActive} />
       <ErrorText error={save.error} />
@@ -122,7 +122,7 @@ function OneDayChange({ existing }: { existing: { override_date: string; meal_sl
       <DateField label={tr('Date')} value={date} onChange={setDate} />
       <Chips value={slot} onChange={setSlot} options={[{ value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }]} />
       <Field label={tr('Delivery time that day (optional)')} value={delivery} onChangeText={setDelivery} placeholder={tr('2:15 PM')} />
-      <Field label={tr('Extras/skip cutoff that day (optional)')} value={cutoff} onChangeText={setCutoff} placeholder={tr('10:00 AM')} />
+      <Field label={tr('Customers can skip or add extras until (that day, optional)')} value={cutoff} onChangeText={setCutoff} placeholder={tr('10:00 AM')} />
       <Field label={tr('Note')} value={note} onChangeText={setNote} maxLength={200} />
       <Body>{tr('Only that one day changes.')}</Body>
       <ErrorText error={add.error ?? remove.error} />

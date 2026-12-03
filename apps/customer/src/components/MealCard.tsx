@@ -76,8 +76,8 @@ export function MealCard({ order, menuText, now, onDetailScreen }: { order: MyOr
               </Body>
             </View>
           </View>
-          {addonCountdown ? <InfoPill icon={ICONS.clock} text={tr('Extras / skip until {istClock} (in {addonCountdown})', { istClock: istClock(order.addon_cutoff_at), addonCountdown: addonCountdown })} /> : null}
-          {!addonCountdown && locationCountdown ? <InfoPill icon={ICONS.pin} text={tr('Place can be changed until {istClock} (in {locationCountdown})', { istClock: istClock(order.location_cutoff_at), locationCountdown: locationCountdown })} /> : null}
+          {addonCountdown ? <InfoPill icon={ICONS.clock} text={tr('You can skip or add extras until {istClock} (in {addonCountdown})', { istClock: istClock(order.addon_cutoff_at), addonCountdown: addonCountdown })} /> : null}
+          {!addonCountdown && locationCountdown ? <InfoPill icon={ICONS.pin} text={tr('You can change place until {istClock} (in {locationCountdown})', { istClock: istClock(order.location_cutoff_at), locationCountdown: locationCountdown })} /> : null}
         </>
       ) : null}
       {order.status === 'delivered' && order.box_kept_at ? <Muted>{tr('Box kept at: {box_kept_at}', { box_kept_at: order.box_kept_at })}</Muted> : null}

@@ -31,10 +31,13 @@ export function slotTimes(slot: MealSlotRow, override?: SlotOverrideLike | null)
   };
 }
 
-export function describeSlotTimes(slot: MealSlotRow, override?: SlotOverrideLike | null): string {
+/** One line with a meal's times. Owner screens say "customers can ...", the customer app says "you can ...". */
+export function describeSlotTimes(slot: MealSlotRow, override?: SlotOverrideLike | null, audience: 'owner' | 'customer' = 'owner'): string {
   const t = slotTimes(slot, override);
-  return translate('Delivery {delivery} · extras/skip until {addon} · location until {location}',
-    { delivery: formatTime(t.delivery), addon: formatTime(t.addonCutoff), location: formatTime(t.locationCutoff) });
+  const vars = { delivery: formatTime(t.delivery), addon: formatTime(t.addonCutoff), location: formatTime(t.locationCutoff) };
+  return audience === 'customer'
+    ? translate('Delivery {delivery} · you can skip or add extras until {addon} · you can change place until {location}', vars)
+    : translate('Delivery {delivery} · customers can skip or add extras until {addon} · customers can change place until {location}', vars);
 }
 
 /** "City Hospital > Ward 5" for a location node, from loaded place/node lists (null if unknown). */

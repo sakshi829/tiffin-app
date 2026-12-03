@@ -36,7 +36,7 @@ export default function Terms() {
           <Card>
             <H2>{tr('Meal times and changes')}</H2>
             {(info.data?.slots ?? []).filter((x) => x.active).map((x) => (
-              <Body key={x.id}>{x.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')}: {describeSlotTimes(x)}</Body>
+              <Body key={x.id}>{x.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')}: {describeSlotTimes(x, null, 'customer')}</Body>
             ))}
             <Muted>{tr('Times can change for a day; the app always shows the current ones.')}</Muted>
           </Card>

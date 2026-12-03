@@ -14,7 +14,8 @@ test('slotTimes mirrors the database rule (same cases as 04-cutoffs test)', () =
   assert.equal(slotTimes({ ...lunch, addon_cutoff_mode: 'fixed', addon_cutoff_time: '12:00' }).addonCutoff, '12:00');
   assert.equal(slotTimes(lunch, { delivery_time: null, addon_cutoff_time: '10:00', location_cutoff_time: null }).addonCutoff, '10:00');
   assert.equal(slotTimes(lunch, { delivery_time: null, addon_cutoff_time: '15:00', location_cutoff_time: null }).addonCutoff, '13:30');
-  assert.equal(describeSlotTimes(lunch), 'Delivery 1:30 PM · extras/skip until 11:00 AM · location until 1:00 PM');
+  assert.equal(describeSlotTimes(lunch), 'Delivery 1:30 PM · customers can skip or add extras until 11:00 AM · customers can change place until 1:00 PM');
+  assert.equal(describeSlotTimes(lunch, null, 'customer'), 'Delivery 1:30 PM · you can skip or add extras until 11:00 AM · you can change place until 1:00 PM');
 });
 
 test('nodePath builds place > parent > node', () => {
