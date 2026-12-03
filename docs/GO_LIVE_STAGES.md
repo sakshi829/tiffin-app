@@ -95,6 +95,9 @@ Claude: link PROD, db push, same auth settings (a second Brevo key "supabase-pro
 Functions + Vault + crons, verify_live.sql, then step 7 for my REAL owner account and kitchen.
 Me: same logins/passwords as stage 3 but for prod; authenticator for the real owner account.
 Done when: verify_live.sql clean on prod and I can sign in to the owner app on prod.
+Note: PROD was auto-paused by Supabase (free plan: 7 days without activity) on 3 Dec 2026. First step of
+Stage 8: dashboard > amruta-kitchen-prod > Restore/Resume (free; possible for 1 year). Staging pauses the same way
+if idle for 7 days. Stage 9: confirm the nightly backup keeps PROD from pausing (e.g. during kitchen holidays).
 
 ## Stage 9: Backups + restore drill (setup steps 8, 19.4)
 Claude: age-keygen, GitHub secret BACKUP_AGE_PUBLIC_KEY, tell me how to add SUPABASE_DB_URL (prod Session
