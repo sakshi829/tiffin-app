@@ -58,12 +58,12 @@ Why not done here: needs your Supabase projects. All SQL was tested on an in-pro
 
 Why not done here: these are dashboard settings in your Supabase account.
 
-- [ ] **C1. Brevo as custom SMTP** (Authentication → SMTP).
+- [x] **C1. Brevo as custom SMTP** (Authentication → SMTP).
   **Test:** "Send test email" (or sign in on the app) arrives within a minute, **not in spam**.
-  *Staging: set 26 Nov 2026 (smtp-relay.brevo.com:587, key "supabase-staging", sender name Amruta's Kitchen). Test in Stage 4.*
-- [x] **C2. Email templates send a code:** "Magic Link" and "Confirm signup" contain `{{ .Token }}`.
+  *Staging: set 26 Nov 2026 (smtp-relay.brevo.com:587, key "supabase-staging", sender name Amruta's Kitchen). Passed 4 Dec 2026: emails arrive in the Gmail inbox within a minute (sender shown as ...@...brevosend.com: Brevo's own domain for a Gmail sender; fine).*
+- [ ] **C2. Email templates send a code:** "Magic Link" and "Confirm signup" contain `{{ .Token }}`.
   **Test:** signing in on the app sends an email with a **6-digit number**, not only a link.
-  *Staging: both templates set 26 Nov 2026 (code only, no link); Email OTP length 6, expiry 600 s. Passed 26 Nov 2026: the owner signed in on staging with the emailed 6-digit code.*
+  *Staging: both templates set 26 Nov 2026 (code only, no link); Email OTP length 6, expiry 600 s. Magic Link (existing users) passed 26 Nov 2026. NOT yet for new users: on 4 Dec a brand-new address got Supabase's default "Confirm your email address" link email, so the Confirm signup template still has to be set to the code version (Setup step 5); re-test with a new address.*
 - [x] **C3. MFA (TOTP) enabled.**
   **Test:** the Owner app's first sign-in shows "Set up your authenticator".
   *Staging: TOTP Enabled 26 Nov 2026 (phone MFA off: paid). Passed 26 Nov 2026: first owner sign-in showed "Set up your authenticator"; the QR was blank on the web (fixed in 8dc8f7f), then scan + code worked; 1 verified TOTP factor, no leftovers.*
@@ -160,15 +160,18 @@ Why not done here: needs your Supabase project, a test customer and a phone. Her
 
 Prepare: in the **Owner app** create a test customer "Test One" with a lunch plan, and create an invite code. Have a second email address ready.
 
-- [ ] **G1. Run it:** create `apps/customer/.env.local` (same staging URL + anon key as the owner app), then `cd apps/customer && npx expo start`.
+- [x] **G1. Run it:** create `apps/customer/.env.local` (same staging URL + anon key as the owner app), then `cd apps/customer && npx expo start`.
   **Test:** "Welcome to Amruta's Kitchen" sign-in screen.
+  *Passed 4 Dec 2026 on staging (web, http://localhost:8082). The store-reviewer password link is now hidden unless EXPO_PUBLIC_STORE_REVIEW=on (T129).*
 - [ ] **G2. Stranger sees nothing:** sign in with an email that has **no** invite.
   **Test:** only the "Enter your invite code" screen. Wrong code 5 times → "Too many wrong codes" (wait 1 hour or use another email to continue).
 - [ ] **G3. Staff code in the customer app:** in the Owner app create a **staff** invite, type it in the customer app.
   **Test:** "This code is for the other app… It is still valid." The code still works later in the Staff app (Phase 3b).
-- [ ] **G4. Join:** enter the customer invite code.
+- [x] **G4. Join:** enter the customer invite code.
   **Test:** the "Before you start" rules show your real meal times, late-skip rule and privacy text → "I agree" → Today screen with "Hi Test".
-- [ ] **G5. Today screen:** shows today's and tomorrow's lunch with the tiffin, "Delivery around 1:30 PM", "Extras / skip until 11:00 AM (in …)", and "⚠ Tell us where you are today".
+  *Passed 4 Dec 2026 on staging (web, phone size).*
+- [x] **G5. Today screen:** shows today's and tomorrow's lunch with the tiffin, "Delivery around 1:30 PM", "You can skip or add extras until 11:00 AM (in …)", and either the customer's usual place ("To: …") or "⚠ Tell us where you are today".
+  *Passed 4 Dec 2026: Fri + Sat lunch, Veg Standard, 1:30 PM, "To: City hospital > Ward 1", countdown "in 9 h 45 min" / "in 1 d 9 h".*
 - [ ] **G6. Location:** Where I am → search "ward" → pick Ward 5 → add "bed 12" → Save.
   **Test:** the card shows "To: City Hospital > Ward 5 (bed 12)". **Owner app › Today › Delivery** shows Test One under that place. Next day, "Same as yesterday" appears. After the location cutoff the button disappears.
 - [ ] **G7. Extras:** Extras → Egg + 1 → Bhakri + 2.

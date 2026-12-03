@@ -1188,4 +1188,10 @@ export const MR: Readonly<Record<string, string>> = {
   "Customers can skip or add extras until": "ग्राहक इतक्या वेळेपर्यंत जेवण वगळू किंवा जास्तीचे पदार्थ जोडू शकतात",
   "Customers can change place until (minutes before delivery)": "ग्राहक ठिकाण बदलू शकतात (डिलिव्हरीच्या किती मिनिटे आधीपर्यंत)",
   "Customers can skip or add extras until (that day, optional)": "ग्राहक जेवण वगळू किंवा जास्तीचे पदार्थ जोडू शकतात (त्या दिवशी, ऐच्छिक)",
+  // extras: save button (owner's choice, 4 Dec 2026)
+  "Save extras": "जास्तीचे पदार्थ जतन करा",
+  "Not saved yet. Tap \"Save extras\".": "अजून जतन केलेले नाही. \"जास्तीचे पदार्थ जतन करा\" वर टॅप करा.",
+  "Leave without saving your extras?": "जास्तीचे पदार्थ जतन न करता बाहेर पडायचे?",
+  "Leave": "बाहेर पडा",
+  "Stay": "थांबा",
 };
