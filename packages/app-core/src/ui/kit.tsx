@@ -325,7 +325,7 @@ export function Chips<T extends string | number>({ options, value, onChange, lab
         {options.map((o) => {
           const active = o.value === value;
           return (
-            <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }}
+            <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} aria-checked={active}
               onPress={() => onChange(o.value)} hitSlop={SMALL_SLOP}
               style={[styles.chip, { backgroundColor: active ? c.chipActive : c.chip }]}>
               <Text style={{ color: active ? c.onChipActive : c.text, fontWeight: '600' }}>{tr(o.label)}</Text>
@@ -349,7 +349,7 @@ export function MultiChips<T extends string | number>({ options, values, onChang
         {options.map((o) => {
           const active = values.includes(o.value);
           return (
-            <Pressable key={String(o.value)} accessibilityRole="checkbox" accessibilityState={{ checked: active }} hitSlop={SMALL_SLOP}
+            <Pressable key={String(o.value)} accessibilityRole="checkbox" accessibilityState={{ checked: active }} aria-checked={active} hitSlop={SMALL_SLOP}
               onPress={() => onChange(active ? values.filter((v) => v !== o.value) : [...values, o.value])}
               style={[styles.chip, { backgroundColor: active ? c.chipActive : c.chip }]}>
               <Text style={{ color: active ? c.onChipActive : c.text, fontWeight: '600' }}>{tr(o.label)}</Text>
@@ -418,11 +418,14 @@ export function ListRow({ title, subtitle, right, onPress, left }: {
 export function useAction<A extends unknown[]>(fn: (...args: A) => Promise<unknown>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
+  const [doneAt, setDoneAt] = useState(0);   // when the last run succeeded (for SavedNote)
   const runAction = useCallback(async (...args: A): Promise<boolean> => {
     setBusy(true);
     setError(null);
+    setDoneAt(0);
     try {
       await fn(...args);
+      setDoneAt(Date.now());
       return true;
     } catch (e) {
       setError(toAppError(e));
@@ -431,7 +434,29 @@ export function useAction<A extends unknown[]>(fn: (...args: A) => Promise<unkno
       setBusy(false);
     }
   }, [fn]);
-  return { run: runAction, busy, error, clearError: () => setError(null) };
+  return { run: runAction, busy, error, doneAt, clearError: () => setError(null) };
+}
+
+/**
+ * "✓ Saved" (or "✓ Added") for a few seconds after an action succeeds, on screens where the person
+ * stays (pages with several sections, lists you add to). Forms for one thing go back instead.
+ */
+export function SavedNote({ action, added }: { action: { doneAt: number }; added?: boolean }) {
+  const c = useColors();
+  const tr = useT();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!action.doneAt) { setVisible(false); return; }
+    setVisible(true);
+    const t = setTimeout(() => setVisible(false), 3000);
+    return () => clearTimeout(t);
+  }, [action.doneAt]);
+  if (!visible) return null;
+  return (
+    <Text role="status" accessibilityLiveRegion="polite" style={{ color: c.success, fontWeight: '700', fontSize: 15 }}>
+      {`✓ ${added ? tr('Added') : tr('Saved')}`}
+    </Text>
+  );
 }
 
 /** Small buttons and chips are 40 px tall; the slop makes the touch area 48 px (Android's minimum). */

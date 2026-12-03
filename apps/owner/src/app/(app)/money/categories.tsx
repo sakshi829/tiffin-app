@@ -7,7 +7,7 @@ import { AppError, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useRefreshAll } from '../../../lib/queries';
 import { useBudgets, useExpenseCategories, useProfitLoss } from '../../../lib/finance';
-import { Badge, Button, Card, Chips, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
+import { Badge, Button, Card, Chips, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 /** Expense categories and a monthly budget per category (the insights warn when one is exceeded). */
@@ -60,6 +60,7 @@ export default function Categories() {
         <Chips value={kind} onChange={setKind} options={[{ value: 'running', label: 'Running cost' }, { value: 'investment', label: 'Investment' }]} />
         <ErrorText error={add.error} />
         <Button small title={tr('Add category')} loading={add.busy} onPress={() => void add.run()} />
+        <SavedNote action={add} added />
       </Card>
     </Screen>
   );
@@ -95,6 +96,7 @@ function CategoryEdit({ c, budget, onDone }: { c: ExpenseCategory; budget: numbe
       <Field label={tr('Monthly budget ₹ (empty = none)')} value={amount} onChangeText={setAmount} numeric="money" />
       <RowWrap>
         <Button small title={tr('Save')} loading={save.busy} onPress={() => void save.run()} />
+        <SavedNote action={save} />
         <Button small variant="ghost" title={c.active ? tr('Hide category') : tr('Show again')} loading={toggle.busy} onPress={() => void toggle.run()} />
       </RowWrap>
       <ErrorText error={save.error ?? toggle.error} />

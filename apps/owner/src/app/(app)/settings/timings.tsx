@@ -6,8 +6,7 @@ import { AppError, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useMealSlots, useRefreshAll, useSlotOverrides } from '../../../lib/queries';
 import {
-  Body, Button, Card, Chips, DateField, ErrorText, Field, H2, ListRow, Loading, Muted, Screen, SwitchRow, useAction,
-} from '../../../ui/kit';
+  Body, Button, Card, Chips, DateField, ErrorText, Field, H2, ListRow, Loading, Muted, Screen, SwitchRow, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 export default function Timings() {
@@ -78,6 +77,7 @@ function SlotEditor({ slot }: { slot: MealSlotRow }) {
       <SwitchRow label={tr('Serving this meal')} value={active} onValueChange={setActive} />
       <ErrorText error={save.error} />
       <Button small title={tr('Save')} loading={save.busy} onPress={() => void save.run()} />
+      <SavedNote action={save} />
     </Card>
   );
 }
@@ -127,6 +127,7 @@ function OneDayChange({ existing }: { existing: { override_date: string; meal_sl
       <Body>{tr('Only that one day changes.')}</Body>
       <ErrorText error={add.error ?? remove.error} />
       <Button small title={tr('Add change')} loading={add.busy} onPress={() => void add.run()} />
+      <SavedNote action={add} added />
     </Card>
   );
 }

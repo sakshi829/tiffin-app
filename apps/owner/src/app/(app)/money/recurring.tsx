@@ -7,7 +7,7 @@ import { AppError, rpc, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useRefreshAll } from '../../../lib/queries';
 import { METHODS, useExpenseCategories, useRecurring } from '../../../lib/finance';
-import { Badge, Body, Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
+import { Badge, Body, Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 /** Rent, gas cylinder, salaries...: a reminder when due, one tap to record. */
@@ -64,6 +64,7 @@ export default function Recurring() {
         <Chips label={tr('Paid by')} value={method} onChange={setMethod} options={METHODS} />
         <ErrorText error={add.error} />
         <Button title={tr('Add')} loading={add.busy} onPress={() => void add.run()} />
+        <SavedNote action={add} added />
       </Card>
     </Screen>
   );

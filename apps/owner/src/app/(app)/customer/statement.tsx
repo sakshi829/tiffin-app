@@ -11,8 +11,7 @@ import { useOwner } from '../../../lib/auth';
 import { useCustomer, useRefreshAll, useSettings } from '../../../lib/queries';
 import { useStepUp } from '../../../lib/stepup';
 import {
-  Body, Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction,
-} from '../../../ui/kit';
+  Body, Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction, SavedNote } from '../../../ui/kit';
 
 const KITCHEN_NAME = "Amruta's Kitchen";
 const KIND_LABEL: Record<string, string> = {
@@ -130,6 +129,7 @@ export default function StatementScreen() {
         <ErrorText error={addEntry.error} />
         <Button small variant="secondary" title={tr('Add correction')} loading={addEntry.busy} disabled={!amt || !note.trim()}
           onPress={() => void addEntry.run()} />
+        <SavedNote action={addEntry} added />
       </Card>
     </Screen>
   );

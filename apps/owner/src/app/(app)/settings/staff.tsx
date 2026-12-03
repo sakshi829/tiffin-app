@@ -6,7 +6,7 @@ import { AppError, rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useStepUp } from '../../../lib/stepup';
 import { useOpenShifts, useRefreshAll, useStaff } from '../../../lib/queries';
-import { Badge, Body, Button, Card, Chips, ErrorText, Field, H2, ListRow, Loading, Muted, Screen, SwitchRow, useAction } from '../../../ui/kit';
+import { Badge, Body, Button, Card, Chips, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, SavedNote, Screen, SwitchRow, useAction } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 type WorkRole = Exclude<StaffRole, 'owner'>;
@@ -65,21 +65,33 @@ function StaffRow({ member }: { member: StaffMember }) {
     await withStepUp(() => rpc('owner_set_staff', {
       p_staff: member.id, p_role: next.role, p_can_see_phone: next.can_see_phone, p_active: next.active,
     }));
+    setConfirmOff(false);
     await refreshAll();
   });
+  const [confirmOff, setConfirmOff] = useState(false);
   return (
     <Card>
       <ListRow title={member.display_name}
-        subtitle={[member.phone, onShift ? `On shift since ${istClock(onShift.started_at)}` : 'Not on shift'].filter(Boolean).join(' · ')}
+        subtitle={[member.phone, onShift ? tr('On shift since {istClock}', { istClock: istClock(onShift.started_at) }) : tr('Not on shift.')].filter(Boolean).join(' · ')}
         right={<Badge text={member.active ? tr('Active') : tr('Removed')} tone={member.active ? 'good' : 'bad'} />} />
       <View style={{ gap: 8, opacity: update.busy ? 0.6 : 1 }}>
         <Chips value={member.role as WorkRole} onChange={(r) => void update.run({ role: r })} options={ROLES} />
         <SwitchRow label={tr('Can see customer phone numbers')} value={member.can_see_phone}
           onValueChange={(v) => void update.run({ can_see_phone: v })} hint={tr('Only for today\'s deliveries assigned to them.')} />
-        <SwitchRow label={tr('Active')} value={member.active} onValueChange={(v) => void update.run({ active: v })}
+        <SwitchRow label={tr('Active')} value={member.active && !confirmOff} onValueChange={(v) => { if (v) { setConfirmOff(false); void update.run({ active: true }); } else setConfirmOff(true); }}
           hint={tr('Turning off removes their access immediately and unassigns their upcoming deliveries.')} />
       </View>
+      {confirmOff ? (
+        <>
+          <Body bold>{tr('Remove {name}\'s access now? Their upcoming deliveries will be unassigned.', { name: member.display_name })}</Body>
+          <RowWrap>
+            <Button small variant="danger" title={tr('Remove access')} loading={update.busy} onPress={() => void update.run({ active: false })} />
+            <Button small variant="ghost" title={tr('Cancel')} onPress={() => setConfirmOff(false)} />
+          </RowWrap>
+        </>
+      ) : null}
       <ErrorText error={update.error} />
+      <SavedNote action={update} />
     </Card>
   );
 }

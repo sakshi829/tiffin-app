@@ -10,7 +10,7 @@ import { useStepUp } from '../../../lib/stepup';
 import {
   nodePath, useBalances, useCustomer, usePlaces, useRecentPayments, useRefreshAll, useSubscriptions, useTiffinTypes, useItems,
 } from '../../../lib/queries';
-import { Badge, Body, Button, Card, Chips, ErrorText, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
+import { Badge, Body, Button, Card, Chips, ErrorText, H2, ListRow, Loading, Muted, RowWrap, SavedNote, Screen, useAction } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -55,8 +55,10 @@ export default function CustomerDetail() {
     // Pausing/stopping removes future unlocked meals; re-activating recreates them (database trigger).
     // Archiving needs the authenticator code (database rule); pausing/stopping does not.
     await withStepUp(() => run(getSupabase().from('customers').update({ status }).eq('id', id!).select('id').single()));
+    setPendingStatus(null);
     await refreshAll();
   });
+  const [pendingStatus, setPendingStatus] = useState<CustomerStatus | null>(null);
 
   if (customer.isLoading) return <Loading />;
   if (!c) return <Screen><ErrorText error={customer.error ?? new Error('NOT_FOUND')} /></Screen>;
@@ -103,12 +105,27 @@ export default function CustomerDetail() {
 
       <Card>
         <H2>{tr('Status')}</H2>
-        <Chips value={c.status} onChange={(s) => void setStatus.run(s)} options={[
+        <Chips value={pendingStatus ?? c.status} onChange={(s) => { setStatus.clearError(); setPendingStatus(s === c.status ? null : s); }} options={[
           { value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' },
           { value: 'stopped', label: 'Stopped' }, { value: 'archived', label: 'Archived' },
         ]} />
         <Muted>{tr('Paused or stopped: future meals not yet past their cutoff are removed. Active again: they come back.')}</Muted>
+        {pendingStatus ? (
+          <>
+            <Body bold>{{
+              active: tr('Make {name} active again? Their meals come back from the next possible day.', { name: c.full_name }),
+              paused: tr('Pause {name}? Meals not yet past their cutoff are removed until you make them Active again.', { name: c.full_name }),
+              stopped: tr('Stop {name}? Meals not yet past their cutoff are removed.', { name: c.full_name }),
+              archived: tr('Archive {name}? They are hidden from your lists and their app stops working. Needs your authenticator code.', { name: c.full_name }),
+            }[pendingStatus]}</Body>
+            <RowWrap>
+              <Button small variant={pendingStatus === 'active' ? 'primary' : 'danger'} title={tr('Yes, change it')} loading={setStatus.busy} onPress={() => void setStatus.run(pendingStatus)} />
+              <Button small variant="ghost" title={tr('Cancel')} onPress={() => setPendingStatus(null)} />
+            </RowWrap>
+          </>
+        ) : null}
         <ErrorText error={setStatus.error} />
+        <SavedNote action={setStatus} />
       </Card>
 
       {c.status === 'archived' && !c.erased_at ? (

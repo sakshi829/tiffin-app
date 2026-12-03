@@ -7,7 +7,7 @@ import { AppError, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useRefreshAll } from '../../../lib/queries';
 import { usePrepTotals, useWaste } from '../../../lib/finance';
-import { Body, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, Screen, useAction } from '../../../ui/kit';
+import { Body, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 
@@ -90,6 +90,7 @@ function Leftovers({ date }: { date: string }) {
           <Field label={tr('Extra tiffins')} value={count} onChangeText={setCount} numeric="integer" min={1} max={1000} maxLength={4} />
           <Field label={tr('Why (optional)')} value={note} onChangeText={setNote} maxLength={200} placeholder={tr('Rain, office holiday...')} />
           <Button small title={tr('Save')} loading={add.busy} onPress={() => void add.run()} />
+          <SavedNote action={add} />
         </>
       ) : <Muted>{tr('You can note leftovers on the day.')}</Muted>}
       <ErrorText error={add.error ?? remove.error} />

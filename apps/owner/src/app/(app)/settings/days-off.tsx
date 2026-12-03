@@ -4,7 +4,7 @@ import { formatDate, isIsoDate, istToday } from '@amruta/shared';
 import { AppError, rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useClosures, useRefreshAll } from '../../../lib/queries';
-import { Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Muted, Screen, useAction } from '../../../ui/kit';
+import { Button, Card, Chips, DateField, Empty, ErrorText, Field, H2, ListRow, Muted, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 export default function DaysOff() {
@@ -37,6 +37,7 @@ export default function DaysOff() {
         <Muted>{tr('Those meals are cancelled for everyone and nobody is charged. Customers get an alert.')}</Muted>
         <ErrorText error={add.error} />
         <Button title={tr('Add day off')} loading={add.busy} onPress={() => void add.run()} />
+        <SavedNote action={add} added />
       </Card>
       <Card>
         <H2>{tr('Upcoming days off')}</H2>

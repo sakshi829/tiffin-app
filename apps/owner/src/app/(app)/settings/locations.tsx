@@ -6,7 +6,7 @@ import { getSupabase } from '../../../lib/supabase';
 import { AppError, rpc, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { nodePath, usePlaceStaff, usePlaces, useRefreshAll, useStaff } from '../../../lib/queries';
-import { Badge, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
+import { Badge, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction, SavedNote } from '../../../ui/kit';
 
 const PLACE_KINDS = [
   { value: 'hospital', label: 'Hospital' }, { value: 'office', label: 'Office' }, { value: 'college', label: 'College' },
@@ -120,6 +120,7 @@ export default function Locations() {
         <Chips value={placeKind} onChange={setPlaceKind} options={PLACE_KINDS} />
         <ErrorText error={addPlace.error ?? toggle.error} />
         <Button small title={tr('Add place')} loading={addPlace.busy} disabled={!placeName.trim()} onPress={() => void addPlace.run()} />
+        <SavedNote action={addPlace} added />
       </Card>
       {placeId ? (
         <Card>
@@ -131,6 +132,7 @@ export default function Locations() {
                 options={[{ value: '', label: 'No one (I assign)' }, ...deliveryStaff.map((s) => ({ value: s.id, label: s.display_name }))]} />
               <Muted>{tr('Meals at this place with no delivery person get this person automatically. Your manual choices are never changed.')}</Muted>
               <ErrorText error={setPlaceStaff.error} />
+              <SavedNote action={setPlaceStaff} />
             </>
           ) : null}
           {placeNodes.length === 0 ? <Empty text={tr('No wards/labs/desks yet.')} /> : null}
@@ -173,6 +175,7 @@ export default function Locations() {
             placeholder={tr('3rd floor, lift B, give to nurse station')} />
           <ErrorText error={addNode.error} />
           <Button small title={tr('Add spot')} loading={addNode.busy} disabled={!nodeName.trim()} onPress={() => void addNode.run()} />
+          <SavedNote action={addNode} added />
         </Card>
       ) : <Muted>{tr('Tap a place to add wards, labs or desks inside it.')}</Muted>}
     </Screen>

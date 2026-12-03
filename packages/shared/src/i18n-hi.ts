@@ -1194,4 +1194,12 @@ export const HI: Readonly<Record<string, string>> = {
   "Leave without saving your extras?": "अतिरिक्त चीज़ें सेव किए बिना बाहर जाएँ?",
   "Leave": "बाहर जाएँ",
   "Stay": "रुकें",
+  // confirm before changing a customer's status or removing staff access
+  "Make {name} active again? Their meals come back from the next possible day.": "{name} को फिर से सक्रिय करें? अगले संभव दिन से उनका खाना फिर आएगा।",
+  "Pause {name}? Meals not yet past their cutoff are removed until you make them Active again.": "{name} को रोकें? जिन खानों का आख़िरी समय अभी नहीं गया, वे तब तक हटा दिए जाएँगे जब तक आप उन्हें फिर से सक्रिय न करें।",
+  "Stop {name}? Meals not yet past their cutoff are removed.": "{name} को बंद करें? जिन खानों का आख़िरी समय अभी नहीं गया, वे हटा दिए जाएँगे।",
+  "Archive {name}? They are hidden from your lists and their app stops working. Needs your authenticator code.": "{name} को संग्रह में रखें? वे आपकी सूची से छिप जाएँगे और उनका ऐप काम नहीं करेगा। ऑथेंटिकेटर कोड लगेगा।",
+  "Yes, change it": "हाँ, बदलें",
+  "Remove {name}'s access now? Their upcoming deliveries will be unassigned.": "{name} की पहुँच अभी हटाएँ? उनकी आने वाली डिलीवरी किसी को दी हुई नहीं रहेंगी।",
+  "Remove access": "पहुँच हटाएँ",
 };

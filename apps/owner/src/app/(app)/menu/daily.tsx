@@ -5,7 +5,7 @@ import { getSupabase } from '../../../lib/supabase';
 import { run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useDailyMenu, useRefreshAll } from '../../../lib/queries';
-import { Button, Card, Chips, DateField, ErrorText, Field, Muted, Screen, useAction } from '../../../ui/kit';
+import { Button, Card, Chips, DateField, ErrorText, Field, Muted, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 /** "What's cooking": shown to customers in their app. */
@@ -44,6 +44,7 @@ export default function DailyMenu() {
         <Muted>{tr('Customers see this in their app. Leave empty and save to remove.')}</Muted>
         <ErrorText error={save.error} />
         <Button title={tr('Save')} onPress={() => void save.run()} loading={save.busy} />
+        <SavedNote action={save} />
       </Card>
     </Screen>
   );

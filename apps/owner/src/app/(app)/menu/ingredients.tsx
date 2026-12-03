@@ -7,7 +7,7 @@ import { AppError, run } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useItems, useRefreshAll } from '../../../lib/queries';
 import { useIngredients } from '../../../lib/finance';
-import { Badge, Body, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
+import { Badge, Body, Button, Card, Chips, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction, SavedNote } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
 const UNITS: { value: IngredientUnit; label: string }[] = [
@@ -66,6 +66,7 @@ export default function Ingredients() {
         <Chips value={unit} onChange={setUnit} options={UNITS} />
         <ErrorText error={add.error} />
         <Button small title={tr('Add ingredient')} loading={add.busy} onPress={() => void add.run()} />
+        <SavedNote action={add} added />
       </Card>
     </Screen>
   );
@@ -126,6 +127,7 @@ function ItemRecipe({ itemId }: { itemId: string }) {
       ))}
       <ErrorText error={save.error} />
       <Button small title={tr('Save amounts')} loading={save.busy} onPress={() => void save.run()} />
+      <SavedNote action={save} />
     </View>
   );
 }
