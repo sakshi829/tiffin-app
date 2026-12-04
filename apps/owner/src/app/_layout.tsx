@@ -54,7 +54,7 @@ function Gate() {
           <Stack.Screen name="setup-needed" options={{ title: tr('Setup needed') }} />
         </Stack.Protected>
         <Stack.Protected guard={s === 'signed-out'}>
-          <Stack.Screen name="sign-in" options={{ title: tr('Amruta\'s Kitchen') }} />
+          <Stack.Screen name="sign-in" options={{ title: tr('Amruta\'s Kitchen'), headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={s === 'offline'}>
           <Stack.Screen name="offline" options={{ title: tr('Amruta\'s Kitchen') }} />

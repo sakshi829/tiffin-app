@@ -52,9 +52,17 @@ export function useIconTabBarOptions(tabCount: number, bottomInset: number) {
 }
 
 /** Icon for a tab: the palette's main colour when selected, the muted colour otherwise. */
-export function useTabIcon() {
+export function useTabIcon(opts?: { pill?: boolean }) {
   const c = useColors();
-  return (name: IconName) => ({ focused }: { focused: boolean }) => <Icon name={name} size={24} color={focused ? c.primary : c.muted} />;
+  // wide screens put the label beside the icon; the pill would run into it there
+  const { width } = useWindowDimensions();
+  const pill = !!opts?.pill && width < 768;
+  return (name: IconName) => ({ focused }: { focused: boolean }) => (
+    // pill: a soft mint shape behind the active icon (owner app, teal brand T134)
+    <View style={pill ? { backgroundColor: focused ? c.accentSoft : 'transparent', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 2 } : undefined}>
+      <Icon name={name} size={24} color={focused ? c.primary : c.muted} />
+    </View>
+  );
 }
 
 export function Screen({ children, refreshing, onRefresh }: {
@@ -114,6 +122,15 @@ export const ICONS = {
   people: { ios: 'person.2.fill', android: 'group', web: 'group' },
   money: { ios: 'indianrupeesign.circle.fill', android: 'payments', web: 'payments' },
   more: { ios: 'ellipsis.circle', android: 'more_horiz', web: 'more_horiz' },
+  sun: { ios: 'sun.max.fill', android: 'light_mode', web: 'light_mode' },
+  moon: { ios: 'moon.fill', android: 'dark_mode', web: 'dark_mode' },
+  kitchen: { ios: 'flame.fill', android: 'soup_kitchen', web: 'soup_kitchen' },
+  refresh: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
+  check: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
+  mail: { ios: 'envelope.fill', android: 'mail', web: 'mail' },
+  lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
+  leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
+  note: { ios: 'note.text', android: 'sticky_note_2', web: 'sticky_note_2' },
 } satisfies Record<string, IconName>;
 
 /** Decorative icon (screen readers skip it; the text next to it says the same). */
@@ -121,6 +138,37 @@ export function Icon({ name, size = 22, color }: { name: IconName; size?: number
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <SymbolView name={name as never} size={size} tintColor={color} fallback={<View style={{ width: size, height: size }} />} />
+    </View>
+  );
+}
+
+/**
+ * One-of-few choice drawn as one rounded bar (Today: day, meal, Kitchen / Packing / Delivery).
+ * Behaves like Chips (radio buttons with aria-checked); option labels are translated here, `label` (the group) by the caller.
+ */
+export function Segmented<T extends string>({ value, onChange, options, label }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: IconName }[]; label?: string;
+}) {
+  const c = useColors();
+  const tr = useT();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label}
+      style={{ flexDirection: 'row', backgroundColor: c.chip, borderRadius: radius.pill, padding: 4, gap: 4 }}>
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <Pressable key={o.value} accessibilityRole="radio" aria-checked={active} accessibilityState={{ checked: active }}
+            accessibilityLabel={tr(o.label)} onPress={() => onChange(o.value)}
+            style={({ pressed }) => [{
+              flex: 1, minHeight: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center',
+              flexDirection: 'row', gap: 6, paddingHorizontal: 8, backgroundColor: active ? c.primary : 'transparent',
+              transform: [{ scale: pressed ? 0.97 : 1 }],
+            }]}>
+            {o.icon ? <Icon name={o.icon} size={18} color={active ? c.onPrimary : c.muted} /> : null}
+            <Text numberOfLines={1} style={{ color: active ? c.onPrimary : c.text, fontWeight: active ? '700' : '600', fontSize: 15 }}>{tr(o.label)}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

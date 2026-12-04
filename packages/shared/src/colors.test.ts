@@ -12,6 +12,8 @@ const TEXT: [Key, Key][] = [
   ['danger', 'bg'], ['danger', 'card'],                           // error text, "bad" badges
   ['success', 'bg'], ['success', 'card'], ['warning', 'bg'], ['warning', 'card'],
   ['onAccentSoft', 'accentSoft'], ['text', 'accentSoft'], ['primary', 'accentSoft'],   // hero card, countdown chip
+  ['text', 'cream'], ['muted', 'cream'], ['primary', 'cream'],                       // cream panels (sign-in)
+  ['text', 'accentSoftOrange'], ['warning', 'accentSoftOrange'],                   // orange badges
 ];
 // Non-text marks that carry meaning (WCAG 1.4.11): the field outline, veg/non-veg dot, chart bars.
 const UI: [Key, Key][] = [

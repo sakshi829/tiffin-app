@@ -6,7 +6,7 @@ export default function TabsLayout() {
   const tr = useT();
   const unread = useUnreadCount();
   const options = useIconTabBarOptions(5, useSafeAreaInsets().bottom);
-  const icon = useTabIcon();
+  const icon = useTabIcon({ pill: true });
   return (
     <Tabs screenOptions={options}>
       <Tabs.Screen name="index" options={{ title: tr('Today'), tabBarIcon: icon(ICONS.home) }} />

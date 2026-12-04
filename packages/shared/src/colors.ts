@@ -2,28 +2,34 @@
 // test can check every pairing the screens use against WCAG 2.2 contrast:
 // 4.5:1 for text, 3:1 for the outline that identifies a control (colors.test.ts).
 
-// Ocean palette (owner's choice, 27 Nov 2026: decision T126). accentSoft / onAccentSoft = the tinted
-// highlight (balance card, countdown pill). chartBar is checked for charts on the card colour.
+// Teal brand palette (owner's brand, 5 Dec 2026: decision T134; replaces Ocean T126). From the owner's list:
+// dark teal #075B55, teal #148C70, mint #DDF5E9 / #EAF7F0, cream #FFF9EF, orange #F28C28, text #183B37,
+// borders #E5EEE8. Two changes for readability: secondary text #71817B -> #5B6C66 (4.1:1 -> 5.5:1 on white),
+// and orange is never text (2.5:1): it is `accent` for decoration, badges use `accentSoftOrange` + dark text.
+// accentSoft / onAccentSoft = the tinted highlight (balance card, countdown pill). chartBar is checked on the card colour.
 export const lightColors = {
-  bg: '#F5F8FB', card: '#FFFFFF', text: '#131A23', muted: '#58616E', border: '#DFE6EE',
-  inputBorder: '#858F9B',   // outline of text fields: must reach 3:1 on card and bg
-  primary: '#1D5FA8', onPrimary: '#FFFFFF', danger: '#B3261E', onDanger: '#FFFFFF',
-  success: '#2E7D32', warning: '#8A5A00', chip: '#E8EFF7', chipActive: '#1D5FA8', onChipActive: '#FFFFFF',
-  veg: '#2E7D32', nonVeg: '#B3261E', overlay: 'rgba(0,0,0,0.45)',
-  chartBar: '#1D5FA8',
-  accentSoft: '#DFEBF8', onAccentSoft: '#174A84',
+  bg: '#F6FAF7', card: '#FFFFFF', text: '#183B37', muted: '#5B6C66', border: '#E5EEE8',
+  inputBorder: '#7C8D86',   // outline of text fields: must reach 3:1 on card and bg
+  primary: '#075B55', onPrimary: '#FFFFFF', danger: '#B3261E', onDanger: '#FFFFFF',
+  success: '#1E7A4C', warning: '#9A5300', chip: '#EAF7F0', chipActive: '#075B55', onChipActive: '#FFFFFF',
+  veg: '#1E7A4C', nonVeg: '#B3261E', overlay: 'rgba(0,0,0,0.45)',
+  chartBar: '#148C70',
+  accentSoft: '#DDF5E9', onAccentSoft: '#075B55',
+  // brand extras: secondary teal, warm cream panels, orange accent (decoration only) and its soft badge colour
+  secondary: '#148C70', cream: '#FFF9EF', accent: '#F28C28', accentSoftOrange: '#FDECD9',
 };
 
 export type Colors = typeof lightColors;
 
 export const darkColors: Colors = {
-  bg: '#0E1218', card: '#171D26', text: '#E8EEF6', muted: '#A2AEBE', border: '#2C3442',
-  inputBorder: '#727E8F',
-  primary: '#8DB8F0', onPrimary: '#0B1C33', danger: '#F2B8B5', onDanger: '#3A0B08',
-  success: '#81C995', warning: '#F2C46B', chip: '#202836', chipActive: '#8DB8F0', onChipActive: '#0B1C33',
+  bg: '#0C1716', card: '#13221F', text: '#E6F2EE', muted: '#9DB2AB', border: '#22403B',
+  inputBorder: '#5F8078',
+  primary: '#62CDB4', onPrimary: '#062B27', danger: '#F2B8B5', onDanger: '#3A0B08',
+  success: '#81C995', warning: '#F2C46B', chip: '#1A302C', chipActive: '#62CDB4', onChipActive: '#062B27',
   veg: '#81C995', nonVeg: '#F2B8B5', overlay: 'rgba(0,0,0,0.6)',
-  chartBar: '#6A9DE0',   // primary is too light for a chart mark on #171D26; this step passes
-  accentSoft: '#1C2E48', onAccentSoft: '#C6DCF8',
+  chartBar: '#3FA98F',
+  accentSoft: '#173A34', onAccentSoft: '#BFEBDD',
+  secondary: '#3FA98F', cream: '#1E2B27', accent: '#F5A35A', accentSoftOrange: '#3A2A18',
 };
 
 /** WCAG 2.x contrast ratio between two #RRGGBB colours (1 to 21). */

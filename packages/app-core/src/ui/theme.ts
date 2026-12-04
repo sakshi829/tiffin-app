@@ -21,5 +21,5 @@ export const radius = { sm: 10, md: 14, lg: 18, pill: 999 } as const;
 
 /** Soft, layered shadow for cards (one subtle edge + one wide, faint lift). */
 export function cardShadow(dark: boolean): string {
-  return dark ? '0 1px 0 rgba(255,255,255,0.04), 0 6px 18px rgba(0,0,0,0.35)' : '0 1px 2px rgba(31,26,20,0.06), 0 6px 20px rgba(31,26,20,0.07)';
+  return dark ? '0 1px 0 rgba(255,255,255,0.04), 0 6px 18px rgba(0,0,0,0.35)' : '0 1px 2px rgba(7,91,85,0.06), 0 8px 24px rgba(7,91,85,0.08)';
 }
