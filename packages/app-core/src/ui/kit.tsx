@@ -282,7 +282,11 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
         placeholderTextColor={c.muted}
         {...(numeric ? NUMERIC_KEYS[numeric] : null)}
         {...input}
-        onChangeText={numeric && onChangeText ? (t) => onChangeText(cleanNumericInput(numeric, t)) : onChangeText}
+        onChangeText={!onChangeText ? undefined
+          : numeric ? (t) => onChangeText(cleanNumericInput(numeric, t))
+          // codes (invite, UTR, box stickers): capitals on every platform; phones do it, the web keyboard does not
+          : input.autoCapitalize === "characters" ? (t) => onChangeText(t.toUpperCase())
+          : onChangeText}
         accessibilityHint={shown ?? hint}
         style={[styles.input, { color: c.text, borderColor: shown ? c.danger : c.inputBorder, backgroundColor: c.card },
           input.multiline && { minHeight: 80, textAlignVertical: 'top' }]}

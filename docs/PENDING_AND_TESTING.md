@@ -163,10 +163,12 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
 - [x] **G1. Run it:** create `apps/customer/.env.local` (same staging URL + anon key as the owner app), then `cd apps/customer && npx expo start`.
   **Test:** "Welcome to Amruta's Kitchen" sign-in screen.
   *Passed 4 Dec 2026 on staging (web, http://localhost:8082). The store-reviewer password link is now hidden unless EXPO_PUBLIC_STORE_REVIEW=on (T129).*
-- [ ] **G2. Stranger sees nothing:** sign in with an email that has **no** invite.
+- [x] **G2. Stranger sees nothing:** sign in with an email that has **no** invite.
   **Test:** only the "Enter your invite code" screen. Wrong code 5 times → "Too many wrong codes" (wait 1 hour or use another email to continue).
-- [ ] **G3. Staff code in the customer app:** in the Owner app create a **staff** invite, type it in the customer app.
+  *Passed 4 Dec 2026 on staging: a new email saw only "Enter your invite code"; a wrong code said "This code is not valid"; the 5th wrong code said "Too many wrong codes. Please wait an hour and try again." Code boxes now show capitals on the web too.*
+- [x] **G3. Staff code in the customer app:** in the Owner app create a **staff** invite, type it in the customer app.
   **Test:** "This code is for the other app… It is still valid." The code still works later in the Staff app (Phase 3b).
+  *Passed 4 Dec 2026 on staging: "This code is for the other app (staff codes go in the Staff app, customer codes in the customer app). It is still valid." Use the same staff code for H2.*
 - [x] **G4. Join:** enter the customer invite code.
   **Test:** the "Before you start" rules show your real meal times, late-skip rule and privacy text → "I agree" → Today screen with "Hi Test".
   *Passed 4 Dec 2026 on staging (web, phone size).*
