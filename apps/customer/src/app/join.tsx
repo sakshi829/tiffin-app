@@ -4,6 +4,7 @@ import { KITCHEN_ID } from '../lib/env';
 import { AppError, Body, Button, Card, ErrorText, Field, H1, Muted, rpc, Screen, useAction, useT } from '@amruta/app-core';
 import type { ErrorCode } from '@amruta/shared';
 import { useAuth } from '../lib/auth';
+import { isValidPhone } from '@amruta/shared';
 
 /** Signed in, but not yet linked to the kitchen: enter the invite code from the kitchen. */
 export default function Join() {
@@ -33,7 +34,6 @@ export default function Join() {
   );
 }
 
-const PHONE = /^[0-9+ -]{7,20}$/;
 
 /** No invite code? If the kitchen accepts requests, ask to join; the owner approves. */
 function AskToJoin({ onApproved }: { onApproved: () => void }) {
@@ -48,7 +48,7 @@ function AskToJoin({ onApproved }: { onApproved: () => void }) {
   const [note, setNote] = useState('');
   const send = useAction(async () => {
     if (!name.trim()) throw new AppError('NAME_REQUIRED');
-    if (!PHONE.test(phone.trim())) throw new AppError('INVALID_PHONE');
+    if (!isValidPhone(phone.trim())) throw new AppError('INVALID_PHONE');
     const r = await rpc<{ status: string }>('customer_request_to_join', {
       p_kitchen: KITCHEN_ID, p_full_name: name.trim(), p_phone: phone.trim(), p_location_text: place.trim() || null, p_note: note.trim() || null,
     });
@@ -65,8 +65,7 @@ function AskToJoin({ onApproved }: { onApproved: () => void }) {
       <H1>{tr('No code? Ask to join')}</H1>
       <Body>{tr('Tell {name} who you are and where you\'d like your tiffin.', { name: i.name })}</Body>
       <Field label={tr('Your name')} value={name} onChangeText={setName} maxLength={100} />
-      <Field label={tr('Phone')} value={phone} onChangeText={setPhone} numeric="phone" maxLength={20}
-        error={phone && !PHONE.test(phone.trim()) ? tr('Numbers only, like 98200 12345') : null} />
+      <Field label={tr('Phone')} value={phone} onChangeText={setPhone} numeric="phone" />
       <Field label={tr('Where to deliver (optional)')} value={place} onChangeText={setPlace} maxLength={120} />
       <Field label={tr('Anything else (optional)')} value={note} onChangeText={setNote} maxLength={300} multiline />
       {i.my_request_status === 'rejected' ? <Muted>{tr('Your last request wasn\'t accepted. You can ask again or contact the kitchen.')}</Muted> : null}

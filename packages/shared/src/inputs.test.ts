@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanNumericInput as clean, numericInputProblem as problem } from './inputs.ts';
+import { cleanNumericInput as clean, isValidEmail, isValidPhone, numericInputProblem as problem } from './inputs.ts';
 import { parseRupeesToPaise } from './money.ts';
 
 test('money boxes keep digits and one point with 2 decimals; letters and symbols are dropped', () => {
@@ -43,7 +43,8 @@ test('problems: unfinished decimals and out-of-range whole numbers', () => {
   assert.equal(problem('integer', '4', { min: 5, max: 500 }), 'range');
   assert.equal(problem('integer', '501', { min: 5, max: 500 }), 'range');
   assert.equal(problem('integer', '30', { min: 5, max: 500 }), null);
-  assert.equal(problem('phone', '+'), null);
+  assert.equal(problem('phone', '+'), 'phone');            // a phone box now explains an unfinished number too
+  assert.equal(problem('phone', ''), null);
   assert.equal(problem('money', '10000000'), null);        // exactly ₹1 crore is the ceiling
   assert.equal(problem('money', '10000000.01'), 'too-large');
   assert.equal(problem('signed-money', '-99999999'), 'too-large');
@@ -55,4 +56,26 @@ test('every finished money value the box allows is accepted by the real parser (
     assert.equal(problem('money', v), null, raw);
     assert.notEqual(parseRupeesToPaise(v), null, `${raw} -> ${v}`);
   }
+});
+
+test('phone boxes stop at the digits a phone number can have', () => {
+  assert.equal(clean('phone', '98200123456789'), '9820012345');           // 10
+  assert.equal(clean('phone', '98200 12345 678'), '98200 12345');
+  assert.equal(clean('phone', '0222345678999'), '02223456789');          // 0 + 10
+  assert.equal(clean('phone', '+91 98200 12345 99'), '+91 98200 12345');  // +91 + 10
+});
+
+test('a phone number is 10 digits, optionally with 0 or +91 in front', () => {
+  for (const ok of ['9820012345', '98200 12345', '98200-12345', '+91 98200 12345', '+919820012345', '022 2345 6789', '02223456789'])
+    assert.equal(isValidPhone(ok), true, ok);
+  for (const bad of ['', '98200', '982001234', '98200123456', '0982001234', '+1 98200 12345', '+91 9820', 'abc', '98200 1234x', '0000000000'])
+    assert.equal(isValidPhone(bad), false, bad);
+  assert.equal(problem('phone', '98200'), 'phone');
+  assert.equal(problem('phone', '98200 12345'), null);
+});
+
+test('email addresses need a name, an @ and a domain with a dot', () => {
+  for (const ok of ['name@gmail.com', 'a.b+test@mail.co.in', "o'neil@x.org"]) assert.equal(isValidEmail(ok), true, ok);
+  for (const bad of ['', 'name', 'name@', '@gmail.com', 'name@gmail', 'name@gmail.c', 'na me@gmail.com', 'a@b@c.com', 'x'.repeat(65) + '@gmail.com'])
+    assert.equal(isValidEmail(bad), false, bad);
 });

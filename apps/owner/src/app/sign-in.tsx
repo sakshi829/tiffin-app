@@ -5,8 +5,8 @@ import { markFreshSignIn } from '../lib/lock';
 import { GoogleSignInButton, LanguagePicker, recordSignIn, useT } from '@amruta/app-core';
 import { GOOGLE_SIGNIN } from '../lib/env';
 import { Body, Button, Card, ErrorText, Field, H1, Muted, Screen, useAction } from '../ui/kit';
+import { isValidEmail, MAX_EMAIL_LENGTH } from '@amruta/shared';
 
-const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$/;
 
 /** Owner sign-in: email -> 6-digit code. No passwords. Only existing accounts (no sign-ups here). */
 export default function SignIn() {
@@ -17,7 +17,7 @@ export default function SignIn() {
 
   const send = useAction(async () => {
     const clean = email.trim().toLowerCase();
-    if (!EMAIL.test(clean)) throw new AppError('INVALID_EMAIL');
+    if (!isValidEmail(clean)) throw new AppError('INVALID_EMAIL');
     const { error } = await getSupabase().auth.signInWithOtp({ email: clean, options: { shouldCreateUser: false } });
     // Same screen whether or not the account exists (no account discovery).
     if (error && error.status === 429) throw new AppError('TOO_MANY_REQUESTS', error);
@@ -41,7 +41,7 @@ export default function SignIn() {
       {!sentTo ? (
         <Card>
           <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
-            keyboardType="email-address" textContentType="emailAddress" />
+            keyboardType="email-address" textContentType="emailAddress" maxLength={MAX_EMAIL_LENGTH} />
           <ErrorText error={send.error} />
           <Button title={tr('Send code')} onPress={() => send.run()} loading={send.busy} disabled={!email.trim()} />
           {GOOGLE_SIGNIN ? <GoogleSignInButton onSignedIn={() => { markFreshSignIn(); void recordSignIn('owner'); }} /> : null}

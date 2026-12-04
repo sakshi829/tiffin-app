@@ -3,8 +3,8 @@ import { AppError, Body, Button, Card, ErrorText, Field, GoogleSignInButton, H1,
 import { GOOGLE_SIGNIN, STORE_REVIEW } from '../lib/env';
 import { getSupabase } from '../lib/supabase';
 import { markFreshSignIn } from '@amruta/app-core/src/lock';
+import { isValidEmail, MAX_EMAIL_LENGTH } from '@amruta/shared';
 
-const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$/;
 
 /** Email -> 6-digit code. New emails get an account, but it sees nothing until an invite code is redeemed. */
 export default function SignIn() {
@@ -27,7 +27,7 @@ export default function SignIn() {
 
   const send = useAction(async () => {
     const clean = email.trim().toLowerCase();
-    if (!EMAIL.test(clean)) throw new AppError('INVALID_EMAIL');
+    if (!isValidEmail(clean)) throw new AppError('INVALID_EMAIL');
     const { error } = await getSupabase().auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
     if (error && error.status === 429) throw new AppError('TOO_MANY_REQUESTS', error);
     if (error) throw new AppError('UNKNOWN', error);
@@ -49,8 +49,8 @@ export default function SignIn() {
       {reviewer ? (
         <Card>
           <Body>{tr('Sign-in for app store reviewers (demo account).')}</Body>
-          <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-          <Field label={tr('Password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" textContentType="password" />
+          <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" maxLength={MAX_EMAIL_LENGTH} />
+          <Field label={tr('Password')} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" textContentType="password" maxLength={72} />
           <ErrorText error={pwSignIn.error} />
           <Button title={tr('Sign in')} onPress={() => void pwSignIn.run()} loading={pwSignIn.busy} disabled={!email.trim() || !password} />
           <Button title={tr('Back')} variant="ghost" onPress={() => setReviewer(false)} />
@@ -59,7 +59,7 @@ export default function SignIn() {
         <Card>
           <Body>{tr('Sign in with your email. We\'ll send you a 6-digit code; no password needed.')}</Body>
           <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
-            keyboardType="email-address" textContentType="emailAddress" />
+            keyboardType="email-address" textContentType="emailAddress" maxLength={MAX_EMAIL_LENGTH} />
           <ErrorText error={send.error} />
           <Button title={tr('Send code')} onPress={() => void send.run()} loading={send.busy} disabled={!email.trim()} />
           {GOOGLE_SIGNIN ? <GoogleSignInButton onSignedIn={signedIn} /> : null}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { istToday, isIsoDate, LIMITS } from '@amruta/shared';
+import { istToday, isIsoDate, LIMITS, isValidEmail, isValidPhone, MAX_EMAIL_LENGTH } from '@amruta/shared';
 import { getSupabase } from '../../../lib/supabase';
 import { AppError, run } from '../../../lib/api';
 import { useStepUp } from '../../../lib/stepup';
@@ -9,8 +9,6 @@ import { nodePath, useCustomer, usePlaces, useRefreshAll } from '../../../lib/qu
 import { Button, Card, Chips, DateField, ErrorText, Field, H2, Loading, Muted, Screen, useAction } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 
-const PHONE = /^[0-9+ -]{7,20}$/;
-const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,255}$/;
 
 export default function CustomerEdit() {
   const tr = useT();
@@ -41,8 +39,8 @@ export default function CustomerEdit() {
   const withStepUp = useStepUp();
   const save = useAction(async () => {
     if (!name.trim()) throw new AppError('NAME_REQUIRED');
-    if (phone && !PHONE.test(phone.trim())) throw new AppError('INVALID_PHONE');
-    if (email && !EMAIL.test(email.trim())) throw new AppError('INVALID_EMAIL');
+    if (phone.trim() && !isValidPhone(phone)) throw new AppError('INVALID_PHONE');
+    if (email.trim() && !isValidEmail(email)) throw new AppError('INVALID_EMAIL');
     if (!isIsoDate(joined)) throw new AppError('INVALID_DATES');
     const skips = freeSkips.trim() === '' ? null : Number(freeSkips);
     if (skips !== null && (!Number.isInteger(skips) || skips < 0 || skips > 31)) throw new AppError('CHECK_NUMBERS');
@@ -68,10 +66,9 @@ export default function CustomerEdit() {
       <Stack.Screen options={{ title: id ? tr('Edit customer') : tr('New customer') }} />
       <Card>
         <Field label={tr('Full name *')} value={name} onChangeText={setName} maxLength={100} />
-        <Field label={tr('Phone')} value={phone} onChangeText={setPhone} numeric="phone" maxLength={20}
-          error={phone && !PHONE.test(phone.trim()) ? tr('Check the number') : null} />
-        <Field label={tr('Email (optional)')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
-          error={email && !EMAIL.test(email.trim()) ? tr('Check the email') : null} />
+        <Field label={tr('Phone')} value={phone} onChangeText={setPhone} numeric="phone" />
+        <Field label={tr('Email (optional)')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" maxLength={MAX_EMAIL_LENGTH}
+          error={email.trim() && !isValidEmail(email) ? tr('Check the email') : null} />
         <Field label={tr('Food notes (allergies, less spicy...)')} value={notes} onChangeText={setNotes} multiline maxLength={LIMITS.noteTextMax} />
       </Card>
       <Card>

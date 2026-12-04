@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { GoogleSignInButton, AppError, Body, Button, Card, ErrorText, Field, H1, LanguagePicker, Muted, Screen, useAction, recordSignIn, useT } from '@amruta/app-core';
 import { GOOGLE_SIGNIN } from '../lib/env';
 import { getSupabase } from '../lib/supabase';
+import { isValidEmail, MAX_EMAIL_LENGTH } from '@amruta/shared';
 
-const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$/;
 
 export default function SignIn() {
   const tr = useT();
@@ -13,7 +13,7 @@ export default function SignIn() {
 
   const send = useAction(async () => {
     const clean = email.trim().toLowerCase();
-    if (!EMAIL.test(clean)) throw new AppError('INVALID_EMAIL');
+    if (!isValidEmail(clean)) throw new AppError('INVALID_EMAIL');
     const { error } = await getSupabase().auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
     if (error && error.status === 429) throw new AppError('TOO_MANY_REQUESTS', error);
     if (error) throw new AppError('UNKNOWN', error);
@@ -32,7 +32,7 @@ export default function SignIn() {
       <LanguagePicker />
       {!sentTo ? (
         <Card>
-          <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+          <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" maxLength={MAX_EMAIL_LENGTH} />
           <ErrorText error={send.error} />
           <Button title={tr('Send code')} onPress={() => void send.run()} loading={send.busy} disabled={!email.trim()} />
           {GOOGLE_SIGNIN ? <GoogleSignInButton onSignedIn={() => void recordSignIn('staff')} /> : null}

@@ -24,7 +24,7 @@ export default function Customers() {
   return (
     <Screen refreshing={balances.isFetching} onRefresh={() => void balances.refetch()}>
       <Button title={tr('Add customer')} onPress={() => router.push('/customer/edit')} />
-      <Field label={tr('Search name or phone')} value={search} onChangeText={setSearch} autoCapitalize="none" />
+      <Field label={tr('Search name or phone')} value={search} onChangeText={setSearch} autoCapitalize="none" maxLength={60} />
       <Chips value={filter} onChange={setFilter} options={[
         { value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' },
         { value: 'stopped', label: 'Stopped' }, { value: 'all', label: 'All' },

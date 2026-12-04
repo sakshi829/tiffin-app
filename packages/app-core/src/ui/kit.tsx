@@ -4,7 +4,7 @@ import {
   useColorScheme, useWindowDimensions, type PressableProps, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SymbolView } from 'expo-symbols';
-import { addDays, cleanNumericInput, formatDate, formatRupees, isIsoDate, istToday, numericInputProblem, type NumericKind } from '@amruta/shared';
+import { addDays, cleanNumericInput, formatDate, formatRupees, isIsoDate, istToday, NUMERIC_MAX_LENGTH, numericInputProblem, type NumericKind } from '@amruta/shared';
 import { toAppError, type AppError } from '../api';
 import { cardShadow, radius, space, useColors } from './theme';
 import { useT } from '../i18n';
@@ -211,9 +211,10 @@ export function VegDot({ veg }: { veg: boolean }) {
 
 export function ErrorText({ error }: { error: unknown }) {
   const tr = useT();
+  const c = useColors();   // every hook before the early return (Rules of Hooks)
   if (!error) return null;
   const msg = tr((error as AppError).code ? (error as AppError).message : toAppError(error).message);   // errors.ts English is the key
-  return <Text accessibilityRole="alert" style={[styles.body, { color: useColors().danger }]}>{msg}</Text>;
+  return <Text accessibilityRole="alert" style={[styles.body, { color: c.danger }]}>{msg}</Text>;
 }
 
 export function Empty({ text }: { text: string }) {
@@ -255,6 +256,9 @@ const NUMERIC_KEYS: Record<NumericKind, { keyboardType: TextInputProps['keyboard
   'phone': { keyboardType: 'phone-pad', inputMode: 'tel' },
 };
 
+/** Text boxes without their own limit (names 100, notes 300-500 set theirs). */
+const DEFAULT_TEXT_MAX_LENGTH = 500;
+
 /**
  * Text box with a label. `numeric` makes it a number box: what is typed or pasted is cleaned
  * (letters never get in), and an unfinished / out-of-range value is explained under the box.
@@ -266,7 +270,8 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
   const c = useColors();
   const tr = useT();
   const problem = numeric ? numericInputProblem(numeric, typeof input.value === 'string' ? input.value : '', { min, max }) : null;
-  const typingError = problem === 'unfinished'
+  const typingError = problem === 'phone' ? tr('Enter a 10-digit number, like 98200 12345')
+    : problem === 'unfinished'
     ? (numeric === 'quantity' ? tr('Finish the number, e.g. 2 or 0.5') : tr('Finish the amount, e.g. 450 or 450.50'))
     : problem === 'too-large' ? tr('That is too much: the most is ₹1,00,00,000.')
     : problem === 'range'
@@ -274,6 +279,10 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
         : min !== undefined ? tr('Enter {min} or more', { min }) : tr('Enter {max} or less', { max: max ?? '' }))
       : null;
   const shown = error ?? typingError;
+  // every box has a length limit: the screen's own, else one that fits the kind of box
+  const maxLength = input.maxLength ?? (numeric ? NUMERIC_MAX_LENGTH[numeric] : DEFAULT_TEXT_MAX_LENGTH);
+  const length = typeof input.value === 'string' ? input.value.length : 0;
+  const showCount = !numeric && maxLength >= 100 && length >= maxLength * 0.8;
   return (
     <View style={{ gap: space.xs }}>
       <Text style={[styles.label, { color: c.text }]}>{label}</Text>
@@ -282,6 +291,7 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
         placeholderTextColor={c.muted}
         {...(numeric ? NUMERIC_KEYS[numeric] : null)}
         {...input}
+        maxLength={maxLength}
         onChangeText={!onChangeText ? undefined
           : numeric ? (t) => onChangeText(cleanNumericInput(numeric, t))
           // codes (invite, UTR, box stickers): capitals on every platform; phones do it, the web keyboard does not
@@ -293,6 +303,7 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
       />
       {hint && !shown ? <Muted>{hint}</Muted> : null}
       {shown ? <Text accessibilityLiveRegion="polite" style={{ color: c.danger }}>{shown}</Text> : null}
+      {showCount ? <Muted>{tr('{count} of {max} characters', { count: length, max: maxLength })}</Muted> : null}
     </View>
   );
 }

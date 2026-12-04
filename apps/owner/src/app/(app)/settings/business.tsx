@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, Stack } from 'expo-router';
-import { formatRupees, parseRupeesToPaise, type BusinessSettings, type SignupMode } from '@amruta/shared';
+import { formatRupees, parseRupeesToPaise, type BusinessSettings, type SignupMode, isValidPhone } from '@amruta/shared';
 import { AppError, rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useStepUp } from '../../../lib/stepup';
@@ -9,7 +9,6 @@ import { Button, Card, Chips, ErrorText, Field, H2, Loading, Muted, Screen, Swit
 import { pickAndUploadPhoto, PrivateImage, useT } from '@amruta/app-core';
 
 const UPI = /^[A-Za-z0-9.\-_]{2,64}@[A-Za-z0-9]{2,64}$/;
-const PHONE = /^[0-9+ -]{7,20}$/;
 const int = (v: string, min: number, max: number) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null; };
 
 /** Your UPI QR picture, shown to customers on "Pay by UPI". Private: only people of your kitchen can see it. */
@@ -77,7 +76,7 @@ export default function BusinessSettingsScreen() {
       contact_phone: contact.trim() || null,
     };
     if (Object.values(next).some((v) => v === undefined) || !name.trim() || (upi.trim() && !UPI.test(upi.trim()))
-        || (contact.trim() && !PHONE.test(contact.trim()))) {
+        || (contact.trim() && !isValidPhone(contact.trim()))) {
       throw new AppError('INVALID_SETTING');
     }
     // Send only what changed.
@@ -95,10 +94,9 @@ export default function BusinessSettingsScreen() {
       <Stack.Screen options={{ title: tr('Business & rules') }} />
       <Card>
         <Field label={tr('Business name')} value={name} onChangeText={setName} maxLength={100} />
-        <Field label={tr('UPI ID for payments')} value={upi} onChangeText={setUpi} autoCapitalize="none" placeholder={tr('name@bank')}
+        <Field label={tr('UPI ID for payments')} value={upi} onChangeText={setUpi} autoCapitalize="none" placeholder={tr('name@bank')} maxLength={129}
           error={upi.trim() && !UPI.test(upi.trim()) ? tr('Looks wrong, e.g. amrutaskitchen@okaxis') : null} />
-        <Field label={tr('Kitchen phone (customers can call / WhatsApp)')} value={contact} onChangeText={setContact} numeric="phone"
-          maxLength={20} error={contact.trim() && !PHONE.test(contact.trim()) ? tr('Check the number') : null} />
+        <Field label={tr('Kitchen phone (customers can call / WhatsApp)')} value={contact} onChangeText={setContact} numeric="phone" />
         <Field label={tr('Days of orders to prepare ahead')} value={horizon} onChangeText={setHorizon} numeric="integer" min={1} max={31} maxLength={2} />
       </Card>
       <UpiQrCard current={s?.upi_qr_path ?? null} />

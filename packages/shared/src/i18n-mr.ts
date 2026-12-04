@@ -50,7 +50,6 @@ export const MR: Readonly<Record<string, string>> = {
   "Can't take it": "घेऊ शकत नाही",
   "Cancel": "रद्द करा",
   "Cancelling brings back meals that are still before their cutoff.": "रद्द केल्यास अंतिम वेळ न झालेली जेवणे परत येतात.",
-  "Check the number": "नंबर तपासा",
   "Check your internet connection and try again.": "इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
   "Checking": "तपासत आहे",
   "Choose from the list": "यादीतून निवडा",
@@ -158,7 +157,6 @@ export const MR: Readonly<Record<string, string>> = {
   "Not received": "मिळाले नाही",
   "Note (optional)": "टीप (ऐच्छिक)",
   "Nothing yet.": "अजून काही नाही.",
-  "Numbers only, like 98200 12345": "फक्त अंक, उदा. 98200 12345",
   "OK": "ठीक आहे",
   "On iPhone, alerts work in the app added to your Home Screen: tap Share › Add to Home Screen, open it from there, then turn alerts on.": "iPhone वर सूचना होम स्क्रीनवर जोडलेल्या ॲपमध्येच चालतात: Share › Add to Home Screen टॅप करा, तिथून ॲप उघडा आणि मग सूचना चालू करा.",
   "One of the settings is not valid.": "एक सेटिंग योग्य नाही.",
@@ -1202,4 +1200,7 @@ export const MR: Readonly<Record<string, string>> = {
   "Yes, change it": "हो, बदला",
   "Remove {name}'s access now? Their upcoming deliveries will be unassigned.": "{name} यांचा प्रवेश आत्ता काढायचा? त्यांच्या पुढच्या डिलिव्हरी कोणालाही दिलेल्या राहणार नाहीत.",
   "Remove access": "प्रवेश काढा",
+  // input limits: phone numbers and long notes
+  "Enter a 10-digit number, like 98200 12345": "10 अंकी नंबर लिहा, उदा. 98200 12345",
+  "{count} of {max} characters": "{max} पैकी {count} अक्षरे",
 };

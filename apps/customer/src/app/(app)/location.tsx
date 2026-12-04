@@ -66,7 +66,7 @@ export default function LocationPicker() {
 
       <Card>
         <H2>{tr('Choose from the list')}</H2>
-        <Field label={tr('Search (e.g. ward 5, lab, desk)')} value={search} onChangeText={setSearch} autoCapitalize="none" />
+        <Field label={tr('Search (e.g. ward 5, lab, desk)')} value={search} onChangeText={setSearch} autoCapitalize="none" maxLength={60} />
         {nodes.map((n) => (
           <ListRow key={n.id} title={n.path} onPress={() => setNodeId(n.id === nodeId ? null : n.id)}
             right={n.id === nodeId ? <Body bold>✓</Body> : undefined} />

@@ -61,7 +61,7 @@ function SlotEditor({ slot }: { slot: MealSlotRow }) {
     <Card>
       <H2>{slot.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')}</H2>
       <Muted>{tr('Now: {describeSlotTimes}', { describeSlotTimes: describeSlotTimes(slot) })}</Muted>
-      <Field label={tr('Delivery time')} value={delivery} onChangeText={setDelivery} placeholder={tr('1:30 PM')}
+      <Field label={tr('Delivery time')} value={delivery} onChangeText={setDelivery} placeholder={tr('1:30 PM')} maxLength={8}
         error={delivery && !parseTime(delivery) ? tr('e.g. 1:30 PM or 13:30') : null} />
       <Chips label={tr('Customers can skip or add extras until')} value={addonMode} onChange={setAddonMode} options={[
         { value: 'relative', label: 'Minutes before delivery' }, { value: 'fixed', label: 'Fixed time' },
@@ -70,7 +70,8 @@ function SlotEditor({ slot }: { slot: MealSlotRow }) {
         <Field label={tr('Minutes before delivery')} value={addonMinutes} onChangeText={setAddonMinutes} numeric="integer" min={0} max={720} maxLength={3}
           hint={tr('150 = 2½ hours')} />
       ) : (
-        <Field label={tr('Cutoff time')} value={addonTime} onChangeText={setAddonTime} placeholder={tr('11:00 AM')} />
+        <Field label={tr('Cutoff time')} value={addonTime} onChangeText={setAddonTime} placeholder={tr('11:00 AM')} maxLength={8}
+          error={addonTime && !parseTime(addonTime) ? tr('e.g. 1:30 PM or 13:30') : null} />
       )}
       <Field label={tr('Customers can change place until (minutes before delivery)')} value={locMinutes} onChangeText={setLocMinutes}
         numeric="integer" min={0} max={720} maxLength={3} />
@@ -121,8 +122,10 @@ function OneDayChange({ existing }: { existing: { override_date: string; meal_sl
       ))}
       <DateField label={tr('Date')} value={date} onChange={setDate} />
       <Chips value={slot} onChange={setSlot} options={[{ value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }]} />
-      <Field label={tr('Delivery time that day (optional)')} value={delivery} onChangeText={setDelivery} placeholder={tr('2:15 PM')} />
-      <Field label={tr('Customers can skip or add extras until (that day, optional)')} value={cutoff} onChangeText={setCutoff} placeholder={tr('10:00 AM')} />
+      <Field label={tr('Delivery time that day (optional)')} value={delivery} onChangeText={setDelivery} placeholder={tr('2:15 PM')} maxLength={8}
+        error={delivery && !parseTime(delivery) ? tr('e.g. 1:30 PM or 13:30') : null} />
+      <Field label={tr('Customers can skip or add extras until (that day, optional)')} value={cutoff} onChangeText={setCutoff} placeholder={tr('10:00 AM')} maxLength={8}
+        error={cutoff && !parseTime(cutoff) ? tr('e.g. 1:30 PM or 13:30') : null} />
       <Field label={tr('Note')} value={note} onChangeText={setNote} maxLength={200} />
       <Body>{tr('Only that one day changes.')}</Body>
       <ErrorText error={add.error ?? remove.error} />

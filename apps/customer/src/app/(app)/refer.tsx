@@ -3,8 +3,8 @@ import { Stack } from 'expo-router';
 import { Badge, Body, Button, Card, ErrorText, Field, H2, ListRow, Muted, rpc, Screen, useAction, useT } from '@amruta/app-core';
 import { useMe } from '../../lib/auth';
 import { useMyReferrals, useRefreshAll } from '../../lib/queries';
+import { isValidPhone } from '@amruta/shared';
 
-const PHONE = /^[0-9+ -]{7,20}$/;
 
 /** Suggest a friend. The kitchen decides and contacts them; nothing is shared with the friend automatically. */
 export default function Refer() {
@@ -28,11 +28,10 @@ export default function Refer() {
         <Body>{tr('Know someone who\'d like home-made tiffins? Tell the kitchen.')}</Body>
         <Muted>{tr('Please ask your friend first: the kitchen will call them.')}</Muted>
         <Field label={tr('Friend\'s name')} value={name} onChangeText={(v) => { setName(v); setDone(false); }} maxLength={100} />
-        <Field label={tr('Friend\'s phone')} value={phone} onChangeText={setPhone} numeric="phone" maxLength={20}
-          error={phone && !PHONE.test(phone.trim()) ? tr('Check the number') : null} />
+        <Field label={tr('Friend\'s phone')} value={phone} onChangeText={setPhone} numeric="phone" />
         <Field label={tr('Note (optional)')} value={note} onChangeText={setNote} maxLength={300} placeholder={tr('Works in Ward 7, wants lunch')} />
         <ErrorText error={send.error} />
-        <Button title={tr('Send to the kitchen')} loading={send.busy} disabled={!name.trim() || !PHONE.test(phone.trim())} onPress={() => void send.run()} />
+        <Button title={tr('Send to the kitchen')} loading={send.busy} disabled={!name.trim() || !isValidPhone(phone.trim())} onPress={() => void send.run()} />
         {done ? <Body bold>{tr('Thank you! The kitchen will take it from here.')}</Body> : null}
       </Card>
       {(mine.data ?? []).length > 0 ? (

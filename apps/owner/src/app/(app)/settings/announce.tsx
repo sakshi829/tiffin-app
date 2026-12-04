@@ -51,7 +51,7 @@ export default function Announce() {
         {when === 'later' ? (
           <>
             <DateField label={tr('Date')} value={date} onChange={setDate} />
-            <Field label={tr('Time')} value={time} onChangeText={setTime} placeholder={tr('9:00 AM')} error={time && !parseTime(time) ? tr('e.g. 9:00 AM') : null} />
+            <Field label={tr('Time')} value={time} onChangeText={setTime} placeholder={tr('9:00 AM')} maxLength={8} error={time && !parseTime(time) ? tr('e.g. 9:00 AM') : null} />
           </>
         ) : null}
         <Muted>{tr('Goes to every customer who joined the app (active or paused). Days off are announced automatically.')}</Muted>
