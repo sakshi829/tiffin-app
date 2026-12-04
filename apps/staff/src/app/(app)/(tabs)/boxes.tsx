@@ -57,6 +57,13 @@ export default function Boxes() {
 function Pickup({ box }: { box: BoxOut }) {
   const tr = useT();
   const q = useOfflineQueue();
+  const pickups = useBoxPickups(true);
+  const [nfKey] = useState(newIdempotencyKey);
+  const notThere = useAction(async () => {
+    await rpc('staff_box_not_found', { p_order: box.order_id, p_idempotency_key: nfKey });
+    setOpen(false);
+    await pickups.refetch();
+  });
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   return (
@@ -71,7 +78,10 @@ function Pickup({ box }: { box: BoxOut }) {
           <Field label={tr('Box sticker code (optional)')} value={code} onChangeText={setCode} autoCapitalize="characters" maxLength={20} placeholder={tr('AK-017')} />
           <RowWrap>
             <Button small title={tr('Collected')} onPress={() => { void q.act('box_collected', box.order_id, { boxCode: code.trim() || undefined }); setOpen(false); }} />
+            {box.kept_at ? <Button small variant="secondary" title={tr('Not there')} loading={notThere.busy} onPress={() => void notThere.run()} /> : null}
           </RowWrap>
+          {box.kept_at ? <Muted>{tr('"Not there" tells the customer we could not find it, and asks them again. Needs signal.')}</Muted> : null}
+          <ErrorText error={notThere.error} />
           <Body>{tr('Or use "Scan a box sticker" at the top.')}</Body>
         </View>
       ) : null}

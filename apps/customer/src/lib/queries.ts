@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { rpc, run } from '@amruta/app-core';
 import {
-  addDays, cols, istToday, type AddonMenuItem, type BusinessSettings, type ChatMessage, type Closure, type CustomerSkip,
+  addDays, cols, istToday, type AddonMenuItem, type BoxToReturn, type BusinessSettings, type ChatMessage, type Closure, type CustomerSkip,
   type LedgerEntry, type LoyaltyProgress, type ReferralRequest,
   type LocationNode, type MealSlotRow, type MyOrder, type Payment, type Place, type SavedLocation,
 } from '@amruta/shared';
@@ -175,5 +175,16 @@ export function useLoyaltyProgress() {
   return useQuery({
     queryKey: ['me', customer.id, 'loyalty'],
     queryFn: () => rpc<LoyaltyProgress>('loyalty_progress', { p_customer: customer.id }),
+  });
+}
+
+/** Delivered meals whose empty box we still need to hear about (the card on top of Today, T133). */
+export function useBoxesToReturn() {
+  const k = useK();
+  return useQuery({
+    queryKey: ['me', k, 'boxes'],
+    refetchInterval: 5 * 60_000,
+    queryFn: async () => (await rpc<BoxToReturn[]>('customer_boxes_to_return', { p_kitchen: k }))
+      .map((b) => ({ ...b, per_day_paise: Number(b.per_day_paise), lost_fee_paise: Number(b.lost_fee_paise), charged_paise: Number(b.charged_paise) })),
   });
 }

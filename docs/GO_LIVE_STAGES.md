@@ -53,7 +53,7 @@ Then run supabase/tests/verify_live.sql.
 Me: `npx supabase login`, type the staging DB password, Brevo key into Supabase, dashboard clicks.
 Done when: verify_live.sql shows no problem rows.
 Done 26 Nov 2026: 26 migrations pushed (Supabase CLI pinned to 2.122.1; in PowerShell use `npx.cmd`),
-7 cron jobs, 52/52 tables with RLS, Email OTP 6 digits / 600 s, code-only templates, Brevo SMTP, TOTP on,
+7 cron jobs (8 since 2800 box returns adds box-jobs), 52/52 tables with RLS (53 since 2800 adds box_charges), Email OTP 6 digits / 600 s, code-only templates, Brevo SMTP, TOTP on,
 sign-ups on, 5 private buckets; verify_live.sql: all checks 0 rows + ok. Emails and MFA get their real
 test in Stage 4 (PENDING C1-C3).
 

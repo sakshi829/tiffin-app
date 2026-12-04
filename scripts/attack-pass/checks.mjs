@@ -14,7 +14,7 @@
 // =============================================================================
 
 /** Every table in the public schema. The test fails when a table is added and not listed here. */
-export const PUBLIC_TABLES = `announcements audit_log bill_late_fees bills box_movements boxes budgets business_settings
+export const PUBLIC_TABLES = `announcements audit_log bill_late_fees bills box_charges box_movements boxes budgets business_settings
   chat_messages closures companies customer_price_overrides customer_saved_locations customer_skips customers daily_menu
   delivery_proofs devices expense_categories expenses ingredients invites item_ingredients item_prices items join_requests
   kitchens ledger_entries location_nodes loyalty_rewards loyalty_rules meal_slots notification_prefs notifications
@@ -78,7 +78,7 @@ export function buildChecks(x) {
 
   // ---- customer A against customer B (same kitchen) and kitchen 2
   for (const [t, col, id] of [['customers', 'id', x.B], ['orders', 'customer_id', x.B], ['payments', 'customer_id', x.B],
-    ['ledger_entries', 'customer_id', x.B], ['bills', 'customer_id', x.B], ['customer_skips', 'customer_id', x.B],
+    ['ledger_entries', 'customer_id', x.B], ['box_charges', 'customer_id', x.B], ['bills', 'customer_id', x.B], ['customer_skips', 'customer_id', x.B],
     ['customers', 'kitchen_id', x.K2], ['orders', 'id', x.orderC]]) {
     add('custa', `read ${t} where ${col} = ${col === 'kitchen_id' ? 'kitchen 2' : 'someone else'}`, { select: t, where: { [col]: id } });
   }
@@ -88,6 +88,10 @@ export function buildChecks(x) {
   add('custa', "skip customer B's meal", { rpc: 'customer_skip_meal', args: { p_order: x.orderB } });
   add('custa', "move customer B's delivery", { rpc: 'customer_set_location', args: { p_order: x.orderB, p_location_node: null, p_location_text: 'Gate 2' } });
   add('custa', "mark customer B's box as kept", { rpc: 'customer_mark_box_kept', args: { p_order: x.orderB, p_location_text: 'x', p_idempotency_key: key() } });
+  add('custa', "say customer B's box was not there", { rpc: 'owner_box_not_found', args: { p_order: x.orderB } });
+  add('custa', "say customer B's box was not there (staff)", { rpc: 'staff_box_not_found', args: { p_order: x.orderB, p_idempotency_key: key() } });
+  add('custa', 'boxes of kitchen 2', { rpc: 'customer_boxes_to_return', args: { p_kitchen: x.K2 } });
+  add('custa', 'write a box charge', { insert: 'box_charges', values: { customer_id: x.B, order_id: x.orderB, kind: 'late', charge_date: x.today, amount_paise: 100 } });
   add('custa', "read customer B's loyalty", { rpc: 'loyalty_progress', args: { p_customer: x.B } });
   add('custa', 'balance in kitchen 2', { rpc: 'my_balance', args: { p_kitchen: x.K2 } });
   add('custa', 'meals of kitchen 2', { rpc: 'customer_my_orders', args: week(x.K2) }, { emptyOk: true });

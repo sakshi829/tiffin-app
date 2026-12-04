@@ -477,6 +477,25 @@ Setup: [SETUP_PERSONAL_LAPTOP.md](SETUP_PERSONAL_LAPTOP.md) step **19**.
 | Q20 | **Google sign-in on phones:** Android APK (all three apps) and iPhone web app | The Google sheet opens and closes by itself; signed in. Owner: the authenticator code is still asked |
 | Q21 | **Email codes still work** (all three apps, after this build) | Sign in by email code as before |
 
+## R. Tiffin box returns (T133) on staging
+
+Prepare: Owner › More › Business & rules › **Tiffin box returns**. For testing set "Ask them this many hours after delivery" to **0** (put it back to 3 after testing). Leave charges **off** until R5.
+
+- [ ] **R1. Card after delivery:** owner marks Test One's lunch Delivered (Today › Delivery).
+  **Test:** within 15 minutes the customer gets "Where is your lunch box?" and Today shows **"Where is your tiffin box?"** at the top with "Lunch box · <date>".
+- [ ] **R2. Kept at my delivery place:** tap it.
+  **Test:** "✓ Thank you! We will collect it from there.", the card goes; Owner › More › Boxes not back shows "Kept at: <place>"; Staff app › Boxes shows it under "Customer told us where".
+- [ ] **R3. Not there:** Staff app › Boxes › tap the customer › **Not there** (or owner: Boxes not back › Not there).
+  **Test:** the customer gets "Box not found …"; the card is back with "We could not find it where you said. Where is it now?"; "Kept somewhere else" → type a place → Save.
+- [ ] **R4. Reminders:** leave one box unanswered.
+  **Test:** "Please return your tiffin box" arrives once after 9 AM and once after 7 PM (not more), in the customer's language.
+- [ ] **R5. Charges (staging only, small amounts):** switch on "Charge for boxes not returned", free days 0, ₹1 a day, lost after 1 day, lost charge ₹2 (authenticator code).
+  **Test:** a box delivered **after** switching on and not answered: next day "Box charge started" and later "Box charge added"; Bills shows "Box not returned" / "Box lost". A box delivered **before** switching on is never charged. Mark it Collected → "Box received", the lost-box charge is reversed.
+- [ ] **R6. Per customer:** Owner › customer › Edit › Box charges → "No box charges" (authenticator code).
+  **Test:** that customer is never charged; "Own amounts" uses its own ₹.
+- [ ] **R7. Job exists:** SQL editor: `select jobname, schedule from cron.job where jobname = 'box-jobs';`
+  **Test:** `box-jobs` with `*/15 * * * *` (8 jobs in total now).
+
 ## Quick "is everything still OK?" routine (after any change)
 
 1. `npm test`: all green.

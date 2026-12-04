@@ -58,6 +58,24 @@ const SAMPLES = {
   139: '1 customer ordering much less', 140: '2 customers ordering much less',
   141: 'Fewer meals in the last 2 weeks: Priya, Neha. A friendly message may help.',
   142: '35% of your investments recovered', 143: 'Investments so far: ₹20,000. Profit since the first one: ₹-1,200.',
+  // box returns (2800)
+  150: 'Where is your lunch box?', 151: 'Where is your dinner box?',
+  152: 'Tell us where you kept your lunch box from Tue 01 Dec so we can collect it.',
+  153: 'Tell us where you kept your dinner box from Tue 01 Dec so we can collect it.',
+  154: 'Please return your tiffin box', 155: 'Please return your tiffin boxes',
+  156: '1 box not returned yet. Keep it at your delivery place and tell us in the app.',
+  157: '3 boxes not returned yet. Keep them at your delivery place and tell us in the app.',
+  158: 'Box not found',
+  159: 'We could not find your lunch box from Tue 01 Dec at Ward 5. Please tell us where it is.',
+  160: 'We could not find your dinner box from Tue 01 Dec at Ward 5. Please tell us where it is.',
+  161: 'We could not find your lunch box from Tue 01 Dec. Please tell us where it is.',
+  162: 'We could not find your dinner box from Tue 01 Dec. Please tell us where it is.',
+  163: 'Box charge started', 164: '₹10 a day is being added until your lunch box from Tue 01 Dec comes back.',
+  165: '₹10 a day is being added until your dinner box from Tue 01 Dec comes back.',
+  166: 'Box charge added', 167: '₹150 added: your lunch box from Tue 01 Dec was not returned in 7 days.',
+  168: '₹150 added: your dinner box from Tue 01 Dec was not returned in 7 days.',
+  169: 'Box received', 170: 'Your lunch box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
+  171: 'Your dinner box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
 };
 // English that may legitimately remain: values (names, places, codes, reasons, labels) and AM/PM.
 const ALLOWED = /\b(Priya|Neha|Anil|City|Hospital|Ward|UTR|UPI|AM|PM|AK|Diwali|Gas|problem|No|such|payment|Pixel|free|salad|Roti|Salad|rent|Vegetables|Friday|Amruta's|Kitchen)\b/g;

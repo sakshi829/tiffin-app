@@ -23,7 +23,10 @@ test('mealActions follows the same cutoffs as the database', () => {
   assert.equal(mealActions({ ...order, status: 'skipped' }, at('2026-12-01T05:00:00Z'), '2026-12-01').canUnskip, true);
   assert.equal(mealActions({ ...order, status: 'skipped_late' }, at('2026-12-01T05:00:00Z'), '2026-12-01').canUnskip, false);
   assert.equal(mealActions({ ...order, status: 'delivered' }, at('2026-12-03T05:00:00Z'), '2026-12-03').canMarkBox, true);
-  assert.equal(mealActions({ ...order, status: 'delivered' }, at('2026-12-06T05:00:00Z'), '2026-12-06').canMarkBox, false);
+  // boxes can be reported for 60 days (charges run until the lost day, up to 60)
+  assert.equal(mealActions({ ...order, status: 'delivered' }, at('2026-12-06T05:00:00Z'), '2026-12-06').canMarkBox, true);
+  assert.equal(mealActions({ ...order, status: 'delivered' }, at('2027-01-30T05:00:00Z'), '2027-01-30').canMarkBox, true);
+  assert.equal(mealActions({ ...order, status: 'delivered' }, at('2027-01-31T05:00:00Z'), '2027-01-31').canMarkBox, false);
 });
 
 test('countdown and India clock', () => {

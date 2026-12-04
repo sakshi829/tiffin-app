@@ -6,6 +6,7 @@ import { useMe } from '../../../lib/auth';
 import { useBalance, useClosures, useDailyMenus, useNow, useUpcomingOrders } from '../../../lib/queries';
 import { MealCard } from '../../../components/MealCard';
 import { SpecialsCard } from '../../../components/SpecialsCard';
+import { BoxReturnCard } from '../../../components/BoxReturnCard';
 
 export default function Home() {
   const tr = useT();
@@ -31,6 +32,9 @@ export default function Home() {
         <Muted>{formatDate(today)}</Muted>
         <H1>{tr('Hi {value}', { value: customer.full_name.split(' ')[0] })}</H1>
       </View>
+
+      {/* Boxes to return stay on top until the customer answers (T133). */}
+      <BoxReturnCard />
 
       {customer.status !== 'active' ? (
         <Card><Body bold>{customer.status === 'paused' ? tr('Your service is paused.') : tr('Your service is stopped.')}</Body><Muted>{tr('Talk to the kitchen to restart it.')}</Muted></Card>

@@ -25,6 +25,7 @@ export function escapeHtml(value: unknown): string {
 const KIND: Record<string, string> = {
   meal: 'Meal', addon: 'Extra', late_skip: 'Late skip', late_fee: 'Late fee', payment: 'Payment',
   waiver: 'Waived', discount: 'Discount', adjustment: 'Adjustment', reversal: 'Correction',
+  box_late: 'Box not returned', box_lost: 'Box lost',
 };
 
 export interface StatementDoc {

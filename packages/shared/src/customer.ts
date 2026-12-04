@@ -10,7 +10,7 @@ export interface MealActions {
   canSkipLate: boolean;          // after the cutoff but before delivery: may be charged
   canUnskip: boolean;            // only a free skip, before the cutoff
   canSetLocation: boolean;       // before the location cutoff
-  canMarkBox: boolean;           // delivered in the last 3 days
+  canMarkBox: boolean;           // delivered in the last 60 days (the server's box window, T133)
 }
 
 export function mealActions(o: Pick<MyOrder, 'status' | 'addon_cutoff_at' | 'location_cutoff_at' | 'delivery_at' | 'order_date'>,
@@ -19,14 +19,14 @@ export function mealActions(o: Pick<MyOrder, 'status' | 'addon_cutoff_at' | 'loc
   const beforeLocation = nowMs < Date.parse(o.location_cutoff_at);
   const beforeDelivery = nowMs < Date.parse(o.delivery_at);
   const scheduled = o.status === 'scheduled';
-  const threeDaysAgo = new Date(Date.parse(`${todayIso}T00:00:00Z`) - 3 * 86_400_000).toISOString().slice(0, 10);
+  const boxWindowStart = new Date(Date.parse(`${todayIso}T00:00:00Z`) - 60 * 86_400_000).toISOString().slice(0, 10);
   return {
     canChangeExtras: scheduled && beforeAddon,
     canSkipFree: scheduled && beforeAddon,
     canSkipLate: scheduled && !beforeAddon && beforeDelivery,
     canUnskip: o.status === 'skipped' && beforeAddon,
     canSetLocation: scheduled && beforeLocation,
-    canMarkBox: o.status === 'delivered' && o.order_date >= threeDaysAgo,
+    canMarkBox: o.status === 'delivered' && o.order_date >= boxWindowStart,
   };
 }
 

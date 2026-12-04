@@ -14,6 +14,7 @@ export default function BoxesOut() {
   const boxes = useBoxesOut();
   const refreshAll = useRefreshAll();
   const collect = useAction(async (orderId: string) => { await rpc('owner_box_collected', { p_order: orderId }); await refreshAll(); });
+  const notThere = useAction(async (orderId: string) => { await rpc('owner_box_not_found', { p_order: orderId }); await refreshAll(); });
   const list = boxes.data ?? [];
   const { kitchenId } = useOwner();
   const settings = useSettings();
@@ -33,7 +34,7 @@ export default function BoxesOut() {
   return (
     <Screen refreshing={boxes.isFetching} onRefresh={() => void boxes.refetch()}>
       <Stack.Screen options={{ title: tr('Boxes not back') }} />
-      <Muted>{tr('Customers can say where they left the box; delivery staff mark it collected in the Staff app.')}</Muted>
+      <Muted>{tr('Customers say where they left the box; delivery staff mark it collected in the Staff app. "Not there" asks the customer again.')}</Muted>
       <Card>
         <H2>{tr('QR stickers for boxes')}</H2>
         <Muted>{tr('Makes new numbered codes (AK-001, AK-002…) and a printable sheet. Stick one on each box (cover with clear tape: boxes get washed). Kitchen staff scan the box while packing; delivery staff scan it when collecting, so you always know whose box is where.')}</Muted>
@@ -42,15 +43,17 @@ export default function BoxesOut() {
         <Button small variant="secondary" title={tr('Make & print stickers')} loading={print.busy} onPress={() => void print.run()} />
       </Card>
       {boxes.isLoading ? <Loading /> : null}
-      <ErrorText error={boxes.error ?? collect.error} />
+      <ErrorText error={boxes.error ?? collect.error ?? notThere.error} />
       <Card>
         <H2>{list.length === 1 ? tr('1 box out') : tr('{count} boxes out', { count: list.length })}</H2>
         {list.length === 0 && !boxes.isLoading ? <Empty text={tr('All boxes are back.')} /> : null}
         {list.map((b) => (
           <ListRow key={b.order_id} title={b.customer_name}
-            subtitle={[b.kept_at ? `Kept at: ${b.kept_at}` : 'Customer has not said where', `${b.meal_slot} ${formatDate(b.order_date)}`].join(' · ')}
+            subtitle={[b.kept_at ? tr('Kept at: {place}', { place: b.kept_at }) : tr('Customer has not said where'),
+              `${b.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')} ${formatDate(b.order_date)}`].join(' · ')}
             right={<>
               {b.days_out >= 3 ? <Badge text={tr('{days_out} days', { days_out: b.days_out })} tone="bad" /> : null}
+              {b.kept_at ? <Button small variant="ghost" title={tr('Not there')} onPress={() => void notThere.run(b.order_id)} /> : null}
               <Button small variant="ghost" title={tr('Collected')} onPress={() => void collect.run(b.order_id)} />
             </>} />
         ))}

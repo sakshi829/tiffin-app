@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, Stack } from 'expo-router';
-import { formatRupees, parseRupeesToPaise, type BusinessSettings, type SignupMode, isValidPhone } from '@amruta/shared';
+import { formatRupees, formatTime, parseRupeesToPaise, parseTime, type BusinessSettings, type SignupMode, isValidPhone } from '@amruta/shared';
 import { AppError, rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { useStepUp } from '../../../lib/stepup';
@@ -54,6 +54,15 @@ export default function BusinessSettingsScreen() {
   const [lowBal, setLowBal] = useState('200');
   const [signup, setSignup] = useState<SignupMode>('invite_only');
   const [contact, setContact] = useState('');
+  // box returns (T133)
+  const [boxAsk, setBoxAsk] = useState('3');
+  const [boxMorning, setBoxMorning] = useState('9:00 AM');
+  const [boxEvening, setBoxEvening] = useState('7:00 PM');
+  const [boxFeeOn, setBoxFeeOn] = useState(false);
+  const [boxFree, setBoxFree] = useState('2');
+  const [boxPerDay, setBoxPerDay] = useState('10');
+  const [boxLostDays, setBoxLostDays] = useState('7');
+  const [boxLostFee, setBoxLostFee] = useState('0');
 
   useEffect(() => {
     if (!s) return;
@@ -62,6 +71,9 @@ export default function BusinessSettingsScreen() {
     setFeeGrace(String(s.late_fee_grace_days)); setFeeType(s.late_fee_type);
     setFeeValue(s.late_fee_type === 'flat' ? String(s.late_fee_value / 100) : String(s.late_fee_value));
     setLowBal(String(Number(s.low_balance_threshold_paise) / 100)); setSignup(s.signup_mode); setContact(s.contact_phone ?? '');
+    setBoxAsk(String(s.box_ask_after_hours)); setBoxMorning(formatTime(s.box_reminder_morning)); setBoxEvening(formatTime(s.box_reminder_evening));
+    setBoxFeeOn(s.box_fee_enabled); setBoxFree(String(s.box_free_days)); setBoxPerDay(String(Number(s.box_fee_per_day_paise) / 100));
+    setBoxLostDays(String(s.box_lost_after_days)); setBoxLostFee(String(Number(s.box_lost_fee_paise) / 100));
   }, [s]);
 
   const save = useAction(async () => {
@@ -74,13 +86,25 @@ export default function BusinessSettingsScreen() {
       order_horizon_days: int(horizon, 1, 31) ?? undefined, late_fee_enabled: feeOn, late_fee_grace_days: int(feeGrace, 0, 90) ?? undefined,
       late_fee_type: feeType, late_fee_value: fee ?? undefined, low_balance_threshold_paise: low ?? undefined, signup_mode: signup,
       contact_phone: contact.trim() || null,
+      box_ask_after_hours: int(boxAsk, 0, 24) ?? undefined,
+      box_reminder_morning: parseTime(boxMorning) ?? undefined, box_reminder_evening: parseTime(boxEvening) ?? undefined,
+      box_fee_enabled: boxFeeOn, box_free_days: int(boxFree, 0, 30) ?? undefined,
+      box_fee_per_day_paise: parseRupeesToPaise(boxPerDay || '0') ?? undefined, box_lost_after_days: int(boxLostDays, 1, 60) ?? undefined,
+      box_lost_fee_paise: parseRupeesToPaise(boxLostFee || '0') ?? undefined,
     };
+    if (next.box_free_days !== undefined && next.box_lost_after_days !== undefined && next.box_lost_after_days <= next.box_free_days) {
+      throw new AppError('BOX_DAYS_ORDER');
+    }
+    if (next.box_reminder_morning && next.box_reminder_evening && next.box_reminder_morning >= next.box_reminder_evening) {
+      throw new AppError('BOX_REMINDER_ORDER');
+    }
     if (Object.values(next).some((v) => v === undefined) || !name.trim() || (upi.trim() && !UPI.test(upi.trim()))
         || (contact.trim() && !isValidPhone(contact.trim()))) {
       throw new AppError('INVALID_SETTING');
     }
     // Send only what changed.
-    const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => (s as unknown as Record<string, unknown>)[k] !== v));
+    const current = (k: string) => { const v = (s as unknown as Record<string, unknown>)[k]; return k.startsWith('box_reminder_') && typeof v === 'string' ? v.slice(0, 5) : k.endsWith('_paise') ? Number(v) : v; };
+    const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => current(k) !== v));
     if (Object.keys(changed).length > 0) {
       await withStepUp(() => rpc('owner_update_settings', { p_kitchen: kitchenId, p: changed }));
       await refreshAll();
@@ -113,6 +137,26 @@ export default function BusinessSettingsScreen() {
         <Field label={tr('Days after the bill before the fee')} value={feeGrace} onChangeText={setFeeGrace} numeric="integer" min={0} max={90} maxLength={2} />
         <Chips value={feeType} onChange={setFeeType} options={[{ value: 'flat', label: 'Fixed ₹' }, { value: 'percent', label: '% of due' }]} />
         <Field label={feeType === 'flat' ? tr('Fee ₹') : tr('Fee %')} value={feeValue} onChangeText={setFeeValue} numeric="money" />
+      </Card>
+      <Card>
+        <H2>{tr('Tiffin box returns')}</H2>
+        <Muted>{tr('After each delivery, customers must tell you where they kept the empty box. Their app shows a card until they answer.')}</Muted>
+        <Field label={tr('Ask them this many hours after delivery')} value={boxAsk} onChangeText={setBoxAsk} numeric="integer" min={0} max={24} maxLength={2} />
+        <Field label={tr('Morning reminder')} value={boxMorning} onChangeText={setBoxMorning} placeholder={tr('9:00 AM')} maxLength={8}
+          error={boxMorning && !parseTime(boxMorning) ? tr('e.g. 1:30 PM or 13:30') : null} />
+        <Field label={tr('Evening reminder')} value={boxEvening} onChangeText={setBoxEvening} placeholder={tr('7:00 PM')} maxLength={8}
+          error={boxEvening && !parseTime(boxEvening) ? tr('e.g. 1:30 PM or 13:30') : null} />
+        <SwitchRow label={tr('Charge for boxes not returned')} value={boxFeeOn} onValueChange={setBoxFeeOn}
+          hint={tr('Only for meals from the day you switch this on. Waiting at the place the customer told you is never charged.')} />
+        {boxFeeOn ? (
+          <>
+            <Field label={tr('Free days')} value={boxFree} onChangeText={setBoxFree} numeric="integer" min={0} max={30} maxLength={2} />
+            <Field label={tr('Then charge ₹ per day')} value={boxPerDay} onChangeText={setBoxPerDay} numeric="money" max={1000} />
+            <Field label={tr('Box counts as lost after (days)')} value={boxLostDays} onChangeText={setBoxLostDays} numeric="integer" min={1} max={60} maxLength={2} />
+            <Field label={tr('Lost box charge ₹ (added once; cancelled if the box comes back)')} value={boxLostFee} onChangeText={setBoxLostFee} numeric="money" max={10000} />
+            <Muted>{tr('You can make one customer exempt or give them their own amounts on their page.')}</Muted>
+          </>
+        ) : null}
       </Card>
       <Card>
         <H2>{tr('Advance customers')}</H2>

@@ -14,6 +14,10 @@ export interface BusinessSettings {
   free_late_skips_per_month: number; late_skip_charge_percent: number;
   late_fee_enabled: boolean; late_fee_grace_days: number; late_fee_type: 'flat' | 'percent'; late_fee_value: number;
   low_balance_threshold_paise: number; media_retention_days: number; order_horizon_days: number; contact_phone: string | null;
+  /** Box returns (T133): ask after N hours, two reminder times ('09:00:00'), charges after the free days, lost-box charge. */
+  box_ask_after_hours: number; box_reminder_morning: string; box_reminder_evening: string;
+  box_fee_enabled: boolean; box_fee_since: IsoDate | null; box_free_days: number; box_fee_per_day_paise: number;
+  box_lost_after_days: number; box_lost_fee_paise: number;
   version: number;
 }
 
@@ -46,6 +50,7 @@ export interface Customer {
   food_notes: string | null; default_location_node_id: Uuid | null; default_location_text: string | null;
   status: CustomerStatus; billing_mode: 'postpaid' | 'advance';
   late_skip_free_override: number | null; late_skip_charge_percent_override: number | null;
+  box_fee_mode: BoxFeeMode; box_fee_custom_per_day_paise: number | null; box_lost_custom_fee_paise: number | null;
   joined_on: IsoDate; terms_accepted_at: string | null; erased_at: string | null; version: number;
 }
 
@@ -142,6 +147,16 @@ export interface StaffTask {
   customer_name: string; customer_phone: string | null; food_notes: string | null; tiffin_type_name: string;
   is_veg: boolean; addons: { name: string; qty: number }[]; location_text: string | null; location_path: string | null;
   location_directions: string | null; location_updated_at: string | null; location_photo_path: string | null;
+}
+
+export type BoxFeeMode = 'follow_global' | 'exempt' | 'custom';
+
+/** Row of customer_boxes_to_return(): delivered meals whose box the customer still has to tell us about. */
+export interface BoxToReturn {
+  order_id: Uuid; order_date: IsoDate; meal_slot: MealSlot; delivered_at: string; place: string | null; days_out: number;
+  /** set when staff/owner did not find it where the customer said */
+  not_found_at: string | null;
+  free_until: IsoDate; fees_on: boolean; per_day_paise: number; lost_after_days: number; lost_fee_paise: number; charged_paise: number;
 }
 
 /** Row of staff_box_pickups() / owner_boxes_out(). */
