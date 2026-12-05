@@ -1,29 +1,34 @@
-import type { ReactNode } from 'react';
-import { Image, ScrollView, Text, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { useT } from '../i18n';
 import { radius, space, useColors } from './theme';
 import { Card, Icon, ICONS } from './kit';
 
 const WIDE = 900;   // from here the poster sits beside the form
+const OVERLAP = 36;  // phones: the card rises over the bottom of the photo (never over the logo)
 
 /**
- * First page of every app (teal brand, T134): the app's poster, always shown WHOLE (never cropped:
- * its size comes from its own width/height), then the sign-in card. Phones: poster on top, card below
- * it (no overlap). Laptops: poster left, card right.
+ * First page of every app (teal brand, T134): the app's poster from its very top (the logo is never cut,
+ * the picture is never squeezed or cropped at the sides) down to where its slogan band starts
+ * (`taglineFrom`, a fraction of the height); the slogan itself is shown by BrandWelcome after sign-in.
+ * Phones: the card overlaps the bottom of the photo. Laptops: picture left, card right.
  */
-export function BrandSignIn({ poster, posterAspect, posterLabel, title, subtitle, children }: {
-  poster: ImageSourcePropType; posterAspect: number; posterLabel: string; title: string; subtitle: string; children: ReactNode;
+export function BrandSignIn({ poster, posterAspect, taglineFrom, posterLabel, title, subtitle, children }: {
+  poster: ImageSourcePropType; posterAspect: number; taglineFrom: number; posterLabel: string; title: string; subtitle: string; children: ReactNode;
 }) {
   const c = useColors();
   const { width, height } = useWindowDimensions();
   const wide = width >= WIDE;
-  // whole picture: phones fill the width (max 560); laptops fit the height of the window
-  const pw = wide ? Math.min((height - 80) * posterAspect, (width - 120) * 0.55) : Math.min(width, 560);
+  // phones fill the width (max 560); laptops fit the visible part to the window height
+  const pw = wide ? Math.min(((height - 80) / taglineFrom) * posterAspect, (width - 120) * 0.55) : Math.min(width, 560);
   const ph = pw / posterAspect;
+  const shown = Math.round(ph * taglineFrom);   // everything above the slogan band
 
   const image = (
-    <Image source={poster} accessibilityLabel={posterLabel} resizeMode="contain"
-      style={{ width: pw, height: ph, borderRadius: wide ? 28 : 0, alignSelf: 'center' }} />
+    <View style={{ width: pw, height: shown, overflow: 'hidden', alignSelf: 'center',
+      borderRadius: wide ? 28 : 0, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
+      <Image source={poster} accessibilityLabel={posterLabel} resizeMode="contain" style={{ width: pw, height: ph }} />
+    </View>
   );
   const card = (
     <Card style={{ padding: space.xl, gap: space.md, borderRadius: 24 }}>
@@ -46,7 +51,7 @@ export function BrandSignIn({ poster, posterAspect, posterLabel, title, subtitle
       ) : (
         <>
           {image}
-          <View style={{ paddingHorizontal: space.lg, marginTop: space.lg, maxWidth: 520, width: '100%', alignSelf: 'center' }}>{card}</View>
+          <View style={{ paddingHorizontal: space.lg, marginTop: -OVERLAP, maxWidth: 520, width: '100%', alignSelf: 'center' }}>{card}</View>
         </>
       )}
       <BrandFooter />
@@ -100,5 +105,48 @@ function BrandFooter() {
       </View>
       <Text style={{ color: c.muted, fontSize: 13 }}>{tr('Homemade with Love')}</Text>
     </View>
+  );
+}
+
+let welcomed = false;   // once per app start
+
+/**
+ * Short welcome when the signed-in app opens (after sign-in, or when it starts): the round logo and
+ * the app's slogan fade in for a moment, then the app shows. A tap skips it. Reduced motion: no fade.
+ */
+export function BrandWelcome({ logo, tagline, taglineAspect, label }: {
+  logo: ImageSourcePropType; tagline: ImageSourcePropType; taglineAspect: number; label: string;
+}) {
+  const c = useColors();
+  const { width } = useWindowDimensions();
+  const [show, setShow] = useState(!welcomed);
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!show) return;
+    welcomed = true;
+    let alive = true;
+    const native = Platform.OS !== 'web';
+    void AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((reduce) => {
+      if (!alive) return;
+      if (reduce) { opacity.setValue(1); setTimeout(() => alive && setShow(false), 900); return; }
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 1, duration: 250, useNativeDriver: native }),
+        Animated.delay(650),
+        Animated.timing(opacity, { toValue: 0, duration: 300, useNativeDriver: native }),
+      ]).start(() => alive && setShow(false));
+    });
+    return () => { alive = false; };
+  }, [show, opacity]);
+  if (!show) return null;
+  const tw = Math.min(width - 32, 520);
+  return (
+    <Animated.View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, opacity, backgroundColor: c.cream }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => setShow(false)}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.lg }}>
+        <BrandLogo source={logo} size={128} />
+        <Image source={tagline} accessibilityLabel={label} resizeMode="contain"
+          style={{ width: tw, height: tw / taglineAspect, borderRadius: radius.lg }} />
+      </Pressable>
+    </Animated.View>
   );
 }

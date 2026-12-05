@@ -1266,4 +1266,8 @@ export const MR: Readonly<Record<string, string>> = {
   "Fresh homemade meals, delivered with love.": "ताजे घरगुती जेवण, प्रेमाने पोहोचवलेले.",
   "No password needed: we email you a 6-digit code. New here? Ask the kitchen for your staff code.": "पासवर्ड लागत नाही: आम्ही तुम्हाला 6 अंकी कोड ईमेल करतो. नवीन आहात? किचनकडून तुमचा स्टाफ कोड घ्या.",
   "Your packing and deliveries for the day, in one place.": "दिवसाचे पॅकिंग आणि डिलिव्हरी, एकाच ठिकाणी.",
+  // slogans in the welcome on opening (T134)
+  "Good food… happy you!": "चांगले जेवण… आनंदी तुम्ही!",
+  "Manage smart… grow better!": "हुशारीने सांभाळा… अधिक वाढा!",
+  "Together for better service": "चांगल्या सेवेसाठी एकत्र",
 };

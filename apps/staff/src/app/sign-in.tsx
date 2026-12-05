@@ -31,7 +31,7 @@ export default function SignIn() {
   });
 
   return (
-    <BrandSignIn poster={POSTER} posterAspect={1000 / 1314}
+    <BrandSignIn poster={POSTER} posterAspect={1000 / 1314} taglineFrom={0.79}
       posterLabel={tr("Amruta's Kitchen: Together for better service. A smiling team member with a steel tiffin.")}
       title={tr('Amruta\'s Kitchen · Staff')} subtitle={tr('Your packing and deliveries for the day, in one place.')}>
       {!sentTo ? (
