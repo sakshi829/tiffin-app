@@ -55,5 +55,5 @@ export function LanguageSync() {
 
 export function LanguagePicker() {
   const { lang, setLang } = useLanguage();
-  return <Chips options={LANGUAGES} value={lang} onChange={setLang} label="भाषा / Language" />;
+  return <Chips options={LANGUAGES} value={lang} onChange={setLang} label="Language / भाषा" fill />;
 }

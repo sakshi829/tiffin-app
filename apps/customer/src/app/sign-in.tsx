@@ -51,7 +51,7 @@ export default function SignIn() {
   return (
     <BrandSignIn poster={POSTER} posterAspect={1000 / 1339} taglineFrom={0.75}
       posterLabel={tr("Amruta's Kitchen: Good food, happy you. A steel tiffin and a bowl of homemade sabzi.")}
-      title={tr('Welcome to Amruta\'s Kitchen')} subtitle={tr('Fresh homemade meals, delivered with love.')}>
+      title={tr("Welcome to\nAmruta's Kitchen")} subtitle={tr('Fresh homemade meals, delivered with love.')}>
       {reviewer ? (
         <>
           <BrandNote icon={ICONS.lock} text={tr('Sign-in for app store reviewers (demo account).')} />

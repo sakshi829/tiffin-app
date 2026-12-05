@@ -319,7 +319,6 @@ export const MR: Readonly<Record<string, string>> = {
   "Voice note no longer available.": "व्हॉइस नोट आता उपलब्ध नाही.",
   "We keep your name, phone, email, food notes, where to deliver, your meals, bills and payments, and the messages, voice notes and screenshots you send. Delivery photos and voice notes are deleted after {days} days, payment screenshots after about 13 months.": "आम्ही तुमचे नाव, फोन, ईमेल, जेवणाविषयी सूचना, पोहोचवण्याचे ठिकाण, जेवण, बिले आणि पेमेंट, तसेच तुम्ही पाठवलेले संदेश, व्हॉइस नोट्स आणि स्क्रीनशॉट ठेवतो. पोहोचचे फोटो आणि व्हॉइस नोट्स {days} दिवसांनी, पेमेंट स्क्रीनशॉट सुमारे 13 महिन्यांनी हटवले जातात.",
   "We sent a 6-digit code to {sentTo}.": "आम्ही {sentTo} वर 6 अंकी कोड पाठवला.",
-  "Welcome to Amruta's Kitchen": "Amruta's Kitchen मध्ये आपले स्वागत",
   "WhatsApp": "WhatsApp",
   "Where are you today?": "आज तुम्ही कुठे आहात?",
   "Where did you keep the box?": "डबा कुठे ठेवला?",
@@ -1270,4 +1269,6 @@ export const MR: Readonly<Record<string, string>> = {
   "Good food… happy you!": "चांगले जेवण… आनंदी तुम्ही!",
   "Manage smart… grow better!": "हुशारीने सांभाळा… अधिक वाढा!",
   "Together for better service": "चांगल्या सेवेसाठी एकत्र",
+  // first-page heading on two lines (owner's wording, 5 Dec)
+  "Welcome to\nAmruta's Kitchen": "Amruta's Kitchen मध्ये\nआपले स्वागत",
 };

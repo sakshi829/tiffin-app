@@ -376,22 +376,23 @@ export function SwitchRow({ label, value, onValueChange, hint }: {
   );
 }
 
-export function Chips<T extends string | number>({ options, value, onChange, label }: {
-  options: readonly { value: T; label: string }[]; value: T | null; onChange: (v: T) => void; label?: string;
+/** `fill`: the choices share the whole width equally (e.g. the language picker). */
+export function Chips<T extends string | number>({ options, value, onChange, label, fill }: {
+  options: readonly { value: T; label: string }[]; value: T | null; onChange: (v: T) => void; label?: string; fill?: boolean;
 }) {
   const c = useColors();
   const tr = useT();   // option labels are English keys (often module-level lists); names and numbers pass through unchanged
   return (
     <View style={{ gap: space.xs }}>
       {label ? <Text style={[styles.label, { color: c.text }]}>{label}</Text> : null}
-      <View style={styles.rowWrap} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <View style={fill ? { flexDirection: 'row', gap: space.sm } : styles.rowWrap} accessibilityRole="radiogroup" accessibilityLabel={label}>
         {options.map((o) => {
           const active = o.value === value;
           return (
             <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} aria-checked={active}
               onPress={() => onChange(o.value)} hitSlop={SMALL_SLOP}
-              style={[styles.chip, { backgroundColor: active ? c.chipActive : c.chip }]}>
-              <Text style={{ color: active ? c.onChipActive : c.text, fontWeight: '600' }}>{tr(o.label)}</Text>
+              style={[styles.chip, { backgroundColor: active ? c.chipActive : c.chip }, fill && { flex: 1, alignItems: 'center' }]}>
+              <Text numberOfLines={1} style={{ color: active ? c.onChipActive : c.text, fontWeight: '600' }}>{tr(o.label)}</Text>
             </Pressable>
           );
         })}

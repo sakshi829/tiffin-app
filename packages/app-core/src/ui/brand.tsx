@@ -33,8 +33,8 @@ export function BrandSignIn({ poster, posterAspect, taglineFrom, posterLabel, ti
   const card = (
     <Card style={{ padding: space.xl, gap: space.md, borderRadius: 24 }}>
       <View style={{ gap: 4 }}>
-        <Text accessibilityRole="header" style={{ color: c.primary, fontSize: 26, fontWeight: '800', letterSpacing: -0.3 }}>{title}</Text>
-        <Text style={{ color: c.muted, fontSize: 16 }}>{subtitle}</Text>
+        <Text accessibilityRole="header" style={{ color: c.primary, fontSize: 26, lineHeight: 34, fontWeight: '800', letterSpacing: -0.3, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ color: c.muted, fontSize: 16, textAlign: 'center' }}>{subtitle}</Text>
       </View>
       {children}
     </Card>

@@ -41,7 +41,7 @@ export default function SignIn() {
   return (
     <BrandSignIn poster={POSTER} posterAspect={1000 / 1339} taglineFrom={0.735}
       posterLabel={tr("Amruta's Kitchen: Manage smart, grow better. Manage orders, track staff, monitor business, grow together.")}
-      title={tr("Welcome to Amruta's Kitchen")} subtitle={tr('Manage your homemade food business with ease.')}>
+      title={tr("Welcome to\nAmruta's Kitchen")} subtitle={tr('Manage your homemade food business with ease.')}>
       {!sentTo ? (
         <>
           <Field label={tr('Email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
