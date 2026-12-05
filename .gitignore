@@ -44,3 +44,6 @@ npm-debug.*
 Thumbs.db
 coverage/
 **/.claude/settings.local.json
+
+# Original brand artwork (24 MB); the apps use the smaller copies in apps/*/assets/brand. Keep a backup of the originals.
+docs/Photos/

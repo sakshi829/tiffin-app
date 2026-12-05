@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { Image, Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { router, useNavigation } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Icon, ICONS, PrivateImage, radius, Segmented, SkeletonCard, space, useColors, useT, useUnreadCount, type IconName } from '@amruta/app-core';
@@ -15,7 +15,6 @@ import { useDayOrders, useMealSlots, useRefreshAll, useSettings, useSlotOverride
 import { Body, Button, Card, ErrorText, Field, H2, Muted, RowWrap, Screen, useAction, VegDot } from '../../../ui/kit';
 
 type View3 = 'kitchen' | 'packing' | 'delivery';
-const LOGO = require('../../../../assets/brand/logo.jpg');   // cut from the owner's brand poster (cream background)
 
 const STATUS_LABEL: Record<DayOrder['status'], string> = {
   scheduled: 'To deliver', delivered: 'Delivered', not_delivered: 'Not delivered',
@@ -99,11 +98,6 @@ function useBrandHeader() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerTitle: '',
-      headerLeft: () => (
-        <View style={{ marginLeft: space.md, borderRadius: radius.md, overflow: 'hidden', backgroundColor: c.cream }}>
-          <Image source={LOGO} accessibilityLabel={tr('Amrutas Kitchen')} style={{ height: 44, width: 79 }} resizeMode="cover" />
-        </View>
-      ),
       headerRight: () => (
         <View style={{ flexDirection: 'row', gap: space.xs, marginRight: space.md }}>
           <HeaderIcon icon={ICONS.bell} label={count ? tr('Alerts, {count} unread', { count }) : tr('Alerts')} badge={count}

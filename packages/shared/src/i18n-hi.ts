@@ -1248,8 +1248,6 @@ export const HI: Readonly<Record<string, string>> = {
   // teal brand: sign-in and Today (T134)
   "Account and more": "खाता और अन्य",
   "Alerts, {count} unread": "सूचनाएँ, {count} बिना पढ़ी",
-  "Amruta's Kitchen, homemade with love: a steel tiffin on a kitchen counter": "अमृताज़ किचन, प्यार से घर का बना: रसोई के काउंटर पर स्टील का डिब्बा",
-  "Amrutas Kitchen": "अमृताज़ किचन",
   "By {name}": "{name} पहुँचाएँगे",
   "Homemade with Love": "प्यार से घर का बना",
   "Manage your homemade food business with ease.": "अपना घर के खाने का कारोबार आसानी से संभालें।",
@@ -1259,7 +1257,13 @@ export const HI: Readonly<Record<string, string>> = {
   "Nothing to cook here. Try the other meal or day.": "यहाँ पकाने को कुछ नहीं। दूसरा खाना या दिन देखें।",
   "Tiffins": "टिफ़िन",
   "Veg {veg}": "शाकाहारी {veg}",
-  "Welcome to Amrutas Kitchen": "अमृताज़ किचन में स्वागत है",
   "you@example.com": "you@example.com",
   "Day": "दिन",
+  // first pages with the owner's pictures (T134)
+  "Amruta's Kitchen: Good food, happy you. A steel tiffin and a bowl of homemade sabzi.": "अमृताज़ किचन: अच्छा खाना, ख़ुश आप। स्टील का डिब्बा और घर की सब्ज़ी की कटोरी।",
+  "Amruta's Kitchen: Manage smart, grow better. Manage orders, track staff, monitor business, grow together.": "अमृताज़ किचन: समझदारी से संभालें, आगे बढ़ें। ऑर्डर संभालें, कर्मचारियों पर नज़र रखें, कारोबार देखें, साथ बढ़ें।",
+  "Amruta's Kitchen: Together for better service. A smiling team member with a steel tiffin.": "अमृताज़ किचन: बेहतर सेवा के लिए साथ। स्टील का डिब्बा लिए मुस्कुराती टीम सदस्य।",
+  "Fresh homemade meals, delivered with love.": "ताज़ा घर का खाना, प्यार से पहुँचाया।",
+  "No password needed: we email you a 6-digit code. New here? Ask the kitchen for your staff code.": "पासवर्ड नहीं चाहिए: हम आपको 6 अंकों का कोड ईमेल करते हैं। नए हैं? किचन से अपना स्टाफ कोड लें।",
+  "Your packing and deliveries for the day, in one place.": "दिन की पैकिंग और डिलीवरी, एक ही जगह।",
 };

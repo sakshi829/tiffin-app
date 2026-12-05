@@ -2,6 +2,7 @@
 export { configureSupabase, getSupabase, isValidSupabaseConfig } from './supabase';
 export { AppError, toAppError, rpc, run, newIdempotencyKey } from './api';
 export * from './ui/kit';
+export { BrandSignIn, BrandNote, BrandLogo } from './ui/brand';
 export { useColors, useNavigationColors, space, radius, cardShadow, type Colors } from './ui/theme';
 export { setupNotificationHandling, registerForPush, unregisterPush, onNotificationTap, type PushSetupResult } from './push';
 export { InboxScreen, useInbox, useUnreadCount, type InboxItem, type PrefOption } from './inbox';
