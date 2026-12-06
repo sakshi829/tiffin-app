@@ -12,9 +12,12 @@ const OVERLAP = 36;  // phones: the card rises over the bottom of the photo (nev
  * the picture is never squeezed or cropped at the sides) down to where its slogan band starts
  * (`taglineFrom`, a fraction of the height); the slogan itself is shown by BrandWelcome after sign-in.
  * Phones: the card overlaps the bottom of the photo. Laptops: picture left, card right.
+ * `logoCenterX`: where the logo's middle is across the picture (0.5 = centred). On phones a picture whose
+ * logo is off-centre is shown a little larger and shifted, so the logo sits in the middle of the screen
+ * (only background at one edge goes out of view; the logo and text never do).
  */
-export function BrandSignIn({ poster, posterAspect, taglineFrom, posterLabel, title, subtitle, children }: {
-  poster: ImageSourcePropType; posterAspect: number; taglineFrom: number; posterLabel: string; title: string; subtitle: string; children: ReactNode;
+export function BrandSignIn({ poster, posterAspect, taglineFrom, logoCenterX = 0.5, posterLabel, title, subtitle, children }: {
+  poster: ImageSourcePropType; posterAspect: number; taglineFrom: number; logoCenterX?: number; posterLabel: string; title: string; subtitle: string; children: ReactNode;
 }) {
   const c = useColors();
   const { width, height } = useWindowDimensions();
@@ -22,12 +25,16 @@ export function BrandSignIn({ poster, posterAspect, taglineFrom, posterLabel, ti
   // phones fill the width (max 560); laptops fit the visible part to the window height
   const pw = wide ? Math.min(((height - 80) / taglineFrom) * posterAspect, (width - 120) * 0.55) : Math.min(width, 560);
   const ph = pw / posterAspect;
-  const shown = Math.round(ph * taglineFrom);   // everything above the slogan band
+  // phones: enlarge just enough that the logo can be moved to the middle with the screen still filled
+  const scale = wide ? 1 : 1 / (1 - 2 * Math.abs(logoCenterX - 0.5));
+  const shift = wide ? 0 : logoCenterX * scale * pw - pw / 2;   // >0 moves the picture left
+  const shown = Math.round(ph * scale * taglineFrom);   // everything above the slogan band
 
   const image = (
     <View style={{ width: pw, height: shown, overflow: 'hidden', alignSelf: 'center',
       borderRadius: wide ? 28 : 0, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
-      <Image source={poster} accessibilityLabel={posterLabel} resizeMode="contain" style={{ width: pw, height: ph }} />
+      <Image source={poster} accessibilityLabel={posterLabel} resizeMode="contain"
+        style={{ width: pw * scale, height: ph * scale, marginLeft: -shift }} />
     </View>
   );
   const card = (
