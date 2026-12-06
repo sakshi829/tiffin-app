@@ -83,7 +83,6 @@ export const MR: Readonly<Record<string, string>> = {
   "Extra detail (optional, e.g. bed 12)": "अधिक माहिती (ऐच्छिक, उदा. बेड 12)",
   "Extras": "जास्तीचे पदार्थ",
   "Extras can no longer be changed for this meal.": "या जेवणाचे जास्तीचे पदार्थ आता बदलता येणार नाहीत.",
-  "Extras: {value} ({formatRupees})": "जास्तीचे: {value} ({formatRupees})",
   "Food notes": "जेवणाविषयी सूचना",
   "For changes to today's meal use the meal screen; it's faster. Messages are for anything else. Voice notes are kept 30 days.": "आजच्या जेवणात बदलासाठी जेवणाची स्क्रीन वापरा; ते जलद आहे. बाकी सर्वासाठी संदेश. व्हॉइस नोट्स 30 दिवस ठेवल्या जातात.",
   "Free for meals still before their cutoff. Today's meals past the cutoff must be skipped one by one.": "अंतिम वेळ न झालेल्या जेवणांसाठी मोफत. आजची अंतिम वेळ उलटलेली जेवणे एकेक करून वगळावी लागतील.",
@@ -293,9 +292,6 @@ export const MR: Readonly<Record<string, string>> = {
   "to pay": "भरायचे",
   "To: {place}": "कडे: {place}",
   "Today": "आज",
-  "Today · {formatDate}": "आज · {formatDate}",
-  "Today: {menuText}": "आज: {menuText}",
-  "Tomorrow · {formatDate}": "उद्या · {formatDate}",
   "Too early to mark this delivered: the customer can still skip it until the extras cutoff.": "पोहोचले म्हणून खूण करायला अजून लवकर आहे: जास्तीच्या पदार्थांच्या अंतिम वेळेपर्यंत ग्राहक ते वगळू शकतो.",
   "Too late: the time for changes has passed.": "उशीर झाला: बदलांची वेळ संपली.",
   "Too late: this meal has already been delivered.": "उशीर झाला: हे जेवण आधीच पोहोचले आहे.",
@@ -1271,4 +1267,7 @@ export const MR: Readonly<Record<string, string>> = {
   "Together for better service": "चांगल्या सेवेसाठी एकत्र",
   // first-page heading on two lines (owner's wording, 5 Dec)
   "Welcome to\nAmruta's Kitchen": "Amruta's Kitchen मध्ये\nआपले स्वागत",
+  // customer Today redesign (T134)
+  "Extras {amount}": "जादा पदार्थ {amount}",
+  "Pause your meals for the days you are away.": "तुम्ही बाहेर असाल त्या दिवसांचे जेवण थांबवा.",
 };

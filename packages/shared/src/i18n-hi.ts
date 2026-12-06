@@ -83,7 +83,6 @@ export const HI: Readonly<Record<string, string>> = {
   "Extra detail (optional, e.g. bed 12)": "अतिरिक्त जानकारी (वैकल्पिक, जैसे बेड 12)",
   "Extras": "अतिरिक्त चीज़ें",
   "Extras can no longer be changed for this meal.": "इस खाने की अतिरिक्त चीज़ें अब नहीं बदली जा सकतीं।",
-  "Extras: {value} ({formatRupees})": "अतिरिक्त: {value} ({formatRupees})",
   "Food notes": "खाने से जुड़े निर्देश",
   "For changes to today's meal use the meal screen; it's faster. Messages are for anything else. Voice notes are kept 30 days.": "आज के खाने में बदलाव के लिए खाने वाली स्क्रीन इस्तेमाल करें; वह जल्दी है। बाकी सब के लिए संदेश। वॉइस नोट 30 दिन रखे जाते हैं।",
   "Free for meals still before their cutoff. Today's meals past the cutoff must be skipped one by one.": "जिन खानों का आख़िरी समय नहीं हुआ उनके लिए मुफ़्त। आज के जिन खानों का आख़िरी समय निकल गया उन्हें एक-एक करके छोड़ना होगा।",
@@ -293,9 +292,6 @@ export const HI: Readonly<Record<string, string>> = {
   "to pay": "भरना है",
   "To: {place}": "कहाँ: {place}",
   "Today": "आज",
-  "Today · {formatDate}": "आज · {formatDate}",
-  "Today: {menuText}": "आज: {menuText}",
-  "Tomorrow · {formatDate}": "कल · {formatDate}",
   "Too early to mark this delivered: the customer can still skip it until the extras cutoff.": "पहुँचा हुआ मार्क करने के लिए अभी जल्दी है: अतिरिक्त चीज़ों के आख़िरी समय तक ग्राहक इसे छोड़ सकता है।",
   "Too late: the time for changes has passed.": "देर हो गई: बदलाव का समय निकल गया।",
   "Too late: this meal has already been delivered.": "देर हो गई: यह खाना पहले ही पहुँच चुका है।",
@@ -1271,4 +1267,7 @@ export const HI: Readonly<Record<string, string>> = {
   "Together for better service": "बेहतर सेवा के लिए साथ",
   // first-page heading on two lines (owner's wording, 5 Dec)
   "Welcome to\nAmruta's Kitchen": "Amruta's Kitchen\nमें आपका स्वागत है",
+  // customer Today redesign (T134)
+  "Extras {amount}": "अतिरिक्त {amount}",
+  "Pause your meals for the days you are away.": "जिन दिनों आप बाहर हों, उन दिनों का खाना रोकें।",
 };

@@ -131,6 +131,9 @@ export const ICONS = {
   lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
   note: { ios: 'note.text', android: 'sticky_note_2', web: 'sticky_note_2' },
+  calendar: { ios: 'calendar', android: 'event', web: 'event' },
+  star: { ios: 'star.fill', android: 'star', web: 'star' },
+  chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
 } satisfies Record<string, IconName>;
 
 /** Decorative icon (screen readers skip it; the text next to it says the same). */
@@ -548,3 +551,35 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: space.md, borderRadius: 999, justifyContent: 'center' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 56 },
 });
+
+/**
+ * Status shown the same way in every app (teal brand, T134): outline = still to come,
+ * soft green = done, red outline = went wrong, soft orange = needs attention, grey = not happening.
+ */
+export function StatusPill({ text, tone }: { text: string; tone: 'outline' | 'good' | 'bad' | 'warn' | 'muted' }) {
+  const c = useColors();
+  const look = {
+    outline: { bg: 'transparent', border: c.primary, fg: c.primary },
+    good: { bg: c.accentSoft, border: 'transparent', fg: c.success },
+    bad: { bg: 'transparent', border: c.danger, fg: c.danger },
+    warn: { bg: c.accentSoftOrange, border: 'transparent', fg: c.warning },
+    muted: { bg: c.chip, border: 'transparent', fg: c.muted },
+  }[tone];
+  return (
+    <View style={{ borderRadius: radius.pill, borderWidth: 1.5, borderColor: look.border, backgroundColor: look.bg, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' }}>
+      <Text style={{ color: look.fg, fontSize: 13, fontWeight: '700' }}>{text}</Text>
+    </View>
+  );
+}
+
+/** Round icon on a soft tint: the start of a card title or a list row. */
+export function IconBadge({ icon, tone = 'teal', size = 34 }: { icon: IconName; tone?: 'teal' | 'orange' | 'cream'; size?: number }) {
+  const c = useColors();
+  const bg = { teal: c.accentSoft, orange: c.accentSoftOrange, cream: c.cream }[tone];
+  const fg = { teal: c.primary, orange: c.warning, cream: c.primary }[tone];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={Math.round(size * 0.53)} color={fg} />
+    </View>
+  );
+}

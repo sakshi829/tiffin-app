@@ -61,9 +61,9 @@ function BoxRow({ box, onSaved }: { box: BoxToReturn; onSaved: () => void }) {
       {!other ? (
         <RowWrap>
           {box.place && !box.not_found_at ? (
-            <Button small title={tr('Kept at my delivery place')} loading={save.busy} onPress={() => void save.run(box.place!)} />
+            <View style={{ flexGrow: 1, flexBasis: 140 }}><Button small title={tr('Kept at my delivery place')} loading={save.busy} onPress={() => void save.run(box.place!)} /></View>
           ) : null}
-          <Button small variant={box.place && !box.not_found_at ? 'secondary' : 'primary'} title={tr('Kept somewhere else')} onPress={() => setOther(true)} />
+          <View style={{ flexGrow: 1, flexBasis: 140 }}><Button small variant={box.place && !box.not_found_at ? 'secondary' : 'primary'} title={tr('Kept somewhere else')} onPress={() => setOther(true)} /></View>
         </RowWrap>
       ) : (
         <>
