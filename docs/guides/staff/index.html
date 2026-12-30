@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Guide</title><style>
+@page { size: A4; margin: 14mm 14mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: #12332e; margin: 0; line-height: 1.5; font-size: 11.5pt; background: #f4f8f6; }
+main { max-width: 980px; margin: 0 auto; padding: 24px; }
+.cover { text-align: center; padding: 40px 20px 30px; page-break-after: always; }
+.cover img { width: 190px; border-radius: 50%; }
+.cover h1 { font-size: 30pt; margin: 18px 0 4px; color: #0b5a50; }
+.cover .who { font-size: 14pt; color: #3d5f59; margin: 0 0 22px; }
+.cover .intro { text-align: left; max-width: 640px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 18px 22px; border: 1px solid #d9e8e3; }
+.toc { max-width: 640px; margin: 18px auto 0; text-align: left; background: #fff; border-radius: 16px; padding: 14px 22px; border: 1px solid #d9e8e3; }
+.toc h2 { font-size: 13pt; margin: 4px 0 6px; color: #0b5a50; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; }
+.toc a { color: #12332e; text-decoration: none; }
+section { display: grid; grid-template-columns: 1fr 250px; gap: 22px; align-items: start; background: #fff; border: 1px solid #d9e8e3;
+  border-radius: 18px; padding: 18px 20px; margin: 0 0 16px; page-break-inside: avoid; break-inside: avoid; }
+section.noimg { grid-template-columns: 1fr; }
+section h2 { margin: 0 0 6px; font-size: 15pt; color: #0b5a50; }
+section h2 .n { display: inline-block; min-width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; background: #0b5a50; color: #fff; font-size: 11pt; margin-right: 8px; vertical-align: 2px; }
+section p { margin: 4px 0 8px; }
+section ol, section ul { margin: 4px 0 8px; padding-left: 22px; }
+section li { margin: 3px 0; }
+.tip { background: #e6f4ef; border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 10.5pt; }
+.tip b:first-child { color: #0b5a50; }
+.warn { background: #fff4e5; border-radius: 10px; padding: 8px 12px; margin-top: 8px; font-size: 10.5pt; }
+.phone { width: 250px; border-radius: 22px; border: 6px solid #12332e; overflow: hidden; background: #12332e; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.phone img { display: block; width: 100%; max-height: 900px; object-fit: cover; object-position: top; }
+.btn { display: inline-block; background: #0b5a50; color: #fff; border-radius: 8px; padding: 0 7px; font-weight: 600; font-size: 10pt; line-height: 1.6; white-space: nowrap; }
+.part { page-break-before: always; break-before: page; font-size: 19pt; color: #0b5a50; margin: 6px 0 14px; padding-bottom: 6px; border-bottom: 3px solid #0b5a50; }
+.part:first-of-type { page-break-before: auto; break-before: auto; }
+footer { text-align: center; color: #6b8a84; font-size: 9.5pt; margin: 20px 0 6px; }
+@media print { body { background: #fff; } main { padding: 0; } section { border-color: #cfe0da; } }
+@media (max-width: 700px) { section { grid-template-columns: 1fr; } .phone { margin: 0 auto; } .toc ol { columns: 1; } }
+</style></head><body><main>
+<div class="cover"><img src="images/logo.jpg" alt="Amruta's Kitchen logo"><h1>Staff Guide</h1><p class="who">For kitchen and delivery staff (AK Staff app)</p>
+<div class="intro"><p>The AK Staff app shows your work for the day: <b>packing</b> in the kitchen and the <b>delivery route</b>, plus empty tiffin boxes to collect.</p><p>You need a one-time <b>staff code</b> from the kitchen owner. You never see prices or payments.</p><p>The app works in <b>English, मराठी and हिन्दी</b>.</p></div>
+<div class="toc"><h2>What is inside</h2><ol><li><a href="#s1">Sign in</a></li><li><a href="#s2">Join with your staff code</a></li><li><a href="#s3">Packing list</a></li><li><a href="#s4">Your route</a></li><li><a href="#s5">Delivered or not found</a></li><li><a href="#s6">Collect empty boxes</a></li><li><a href="#s7">Alerts</a></li><li><a href="#s8">Me: shift and sign out</a></li></ol></div></div>
+<h2 class="part">Getting started</h2>
+<section id="s1" class=""><div><h2><span class="n">1</span>Sign in</h2><ol><li>Type your email and tap <span class="btn">Send code</span>.</li><li>Type the 6-digit code from your email. No password needed.</li></ol></div><div class="phone"><img src="images/01-sign-in.jpg" alt="Sign in"></div></section>
+<section id="s2" class=""><div><h2><span class="n">2</span>Join with your staff code</h2><ol><li>The first time, type the <b>staff code</b> the owner gave you and tap <span class="btn">Join</span>.</li><li>Kitchen staff see <b>Work</b> (packing). Delivery staff also see <b>Boxes</b>.</li></ol><div class="tip"><b>Tip:</b> A code works once, for 3 days. If it expired, ask the owner for a new one.</div></div><div class="phone"><img src="images/02-join.jpg" alt="Join with your staff code"></div></section>
+<h2 class="part">Kitchen: packing</h2>
+<section id="s3" class=""><div><h2><span class="n">3</span>Packing list</h2><ul><li>Choose <b>Today / Tomorrow</b> and <b>Lunch / Dinner</b>.</li><li>At the top: how many tiffins of each type, the extras, and the owner's <b>packing instructions</b>.</li><li><b>Per person</b>: each customer's tiffin and <b>food notes</b> (for example "less spicy", "no onion"). Follow them carefully.</li><li>Boxes with an AK-… sticker: tap <span class="btn">Box</span> and scan the sticker while packing.</li><li><span class="btn">Read aloud</span> reads the list out loud.</li></ul></div><div class="phone"><img src="images/03-packing.jpg" alt="Packing list"></div></section>
+<h2 class="part">Delivery</h2>
+<section id="s4" class=""><div><h2><span class="n">4</span>Your route</h2><ul><li>Only the deliveries assigned to you, grouped by place, with the owner's <b>directions</b> (floor, lift, desk…).</li><li>The top shows how many are left to deliver. <span class="btn">Read aloud</span> reads the route.</li><li>Phone numbers are shown only if the owner allows it (for today's deliveries).</li></ul></div><div class="phone"><img src="images/04-route.jpg" alt="Your route"></div></section>
+<section id="s5" class=""><div><h2><span class="n">5</span>Delivered or not found</h2><ol><li>Tap the customer's name.</li><li>Handed over? Tap <span class="btn">Delivered</span>. You can also <span class="btn">Add photo</span> of the tiffin.</li><li>Could not find them? Type the reason (for example "Not at ward, phone off") and tap <span class="btn">Mark not found</span>.</li></ol><div class="tip"><b>Tip:</b> No signal? Tap Delivered anyway. The app shows "Delivered (sending…)" and sends it by itself when signal is back (or tap <span class="btn">Send now</span>). Don't sign out while updates are waiting.</div></div><div class="phone"><img src="images/05-stop.jpg" alt="Delivered or not found"></div></section>
+<section id="s6" class=""><div><h2><span class="n">6</span>Collect empty boxes</h2><ul><li><b>Customer told us where</b>: the place the customer left the empty box.</li><li><b>Not told yet</b>: ask at their place, or they may still be using it.</li><li>Tap a customer: <span class="btn">Collected</span> when you have the box, or <span class="btn">Not there</span> if it was not at that place (the customer is asked again).</li><li><span class="btn">Scan a box sticker</span> for boxes with an AK-… sticker.</li></ul></div><div class="phone"><img src="images/06-boxes.jpg" alt="Collect empty boxes"></div></section>
+<h2 class="part">Alerts and your shift</h2>
+<section id="s7" class=""><div><h2><span class="n">7</span>Alerts</h2><p>Route ready, customer changed place, customer skipped late ("do not deliver"), and where a customer kept the box. Tap <span class="btn">Mark all as read</span> to clear them.</p></div><div class="phone"><img src="images/07-alerts.jpg" alt="Alerts"></div></section>
+<section id="s8" class=""><div><h2><span class="n">8</span>Me: shift and sign out</h2><ol><li>Starting work? Tap <span class="btn">Check in</span>. Done? Tap <span class="btn">Check out</span>. The owner uses this for attendance.</li><li>Change the language here.</li><li><span class="btn">Sign out</span>, or <span class="btn">Sign out on all my devices</span> if you lost your phone.</li></ol></div><div class="phone"><img src="images/08-me.jpg" alt="Me: shift and sign out"></div></section>
+
+<footer>Amruta's Kitchen · Staff Guide · Pictures show sample data. Your screens show your own kitchen.</footer>
+</main></body></html>
