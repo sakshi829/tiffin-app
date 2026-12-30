@@ -75,7 +75,7 @@ export default function SubscriptionForm() {
       </Card>
       <Card>
         <DateField label={tr('Starts on')} value={start} onChange={setStart} />
-        <DateField label={tr('Ends on (empty = until stopped)')} value={end} onChange={setEnd} allowEmpty />
+        <DateField label={tr('Ends on (empty = until stopped)')} value={end} onChange={setEnd} allowEmpty min={start || null} />
         <MultiChips label={tr('Days')} values={days} onChange={setDays} options={DAYS} />
       </Card>
       <Card>

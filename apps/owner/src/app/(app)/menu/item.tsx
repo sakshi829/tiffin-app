@@ -80,7 +80,7 @@ export default function ItemEdit() {
       <Card>
         <H2>{tr('Price')}</H2>
         <Field label={id ? tr('New price ₹ (leave empty to keep)') : tr('Price ₹')} value={price} onChangeText={setPrice} numeric="money" />
-        {price.trim() ? <DateField label={tr('Price applies from')} value={from} onChange={setFrom} /> : null}
+        {price.trim() ? <DateField label={tr('Price applies from')} value={from} onChange={setFrom} min={istToday()} /> : null}
         <Muted>{tr('Old bills never change. Meals before their cutoff get the new price from this date. Needs your authenticator code.')}</Muted>
         {history.map((p) => (
           <ListRow key={p.effective_from} title={formatRupees(p.price_paise)} subtitle={tr('From {formatDate}', { formatDate: formatDate(p.effective_from) })} />

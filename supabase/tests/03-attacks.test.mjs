@@ -8,6 +8,8 @@ import { rejects } from './helpers/db.mjs';
 let w, t, u, oA, oB, oC, addonB;
 before(async () => {
   w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   oA = await w.order(w.cust.A, '2026-12-02', 'lunch');
   oB = await w.order(w.cust.B, '2026-12-02', 'lunch');
   oC = await w.order(w.cust.C, '2026-12-02', 'lunch');
@@ -79,7 +81,7 @@ test('IDOR: customer A cannot act on customer B\'s (or another kitchen\'s) recor
     await rejects(t.call(u.custA, 'public.customer_mark_box_kept($1, $2, null)', [target, 'desk']), 'NOT_FOUND');
   }
   await rejects(t.call(u.custA, 'public.customer_cancel_addon($1)', [addonB]), 'NOT_FOUND');
-  await rejects(t.call(u.custA, 'public.customer_submit_payment($1, 1000, $2, $3, $4, null)', [w.k2, 'UTRX999999', '2026-12-01', 'idem-x-0001']), 'NOT_FOUND');
+  await rejects(t.call(u.custA, 'public.customer_submit_payment($1, 1000, 0, $2, $3, $4, null)', [w.k2, 'UTRX999999', '2026-12-01', 'idem-x-0001']), 'NOT_FOUND');
   await rejects(t.call(u.custA, 'public.my_balance($1)', [w.k2]), 'NOT_FOUND');
   const skip = await t.call(u.custB, 'public.customer_skip_range($1, $2::date, $3::date, null)', [w.k1, '2026-12-06', '2026-12-07']);
   await rejects(t.call(u.custA, 'public.customer_cancel_skip_range($1)', [skip.skip_id]), 'NOT_FOUND');
@@ -179,7 +181,7 @@ test('tampering: location text length, control characters, foreign location ids,
 
 test('tampering: payments (amount, UTR, dates, replay, UTR reuse, self-confirm)', async () => {
   const pay = (amt, utr, date, key) =>
-    t.call(u.custA, 'public.customer_submit_payment($1, $2, $3, $4, $5, null)', [w.k1, amt, utr, date, key]);
+    t.call(u.custA, 'public.customer_submit_payment($1, $2, 0, $3, $4, $5, null)', [w.k1, amt, utr, date, key]);
   await rejects(pay(0, 'UTR1234567', '2026-12-01', 'k-amt-0001'), 'INVALID_AMOUNT');
   await rejects(pay(-5000, 'UTR1234567', '2026-12-01', 'k-amt-0002'), 'INVALID_AMOUNT');
   await rejects(pay(500000000, 'UTR1234567', '2026-12-01', 'k-amt-0003'), 'INVALID_AMOUNT');
@@ -199,7 +201,7 @@ test('tampering: payments (amount, UTR, dates, replay, UTR reuse, self-confirm)'
   assert.equal((await t.as(u.custA, 'select * from public.owner_pending_payments($1)', [w.k1])).length, 0);   // owner only
   await t.call(u.owner, 'public.owner_confirm_payment($1)', [second.payment_id]);
   await rejects(t.call(u.owner, 'public.owner_confirm_payment($1)', [first.payment_id]), 'UTR_ALREADY_USED');
-  await rejects(t.call(u.custB, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)',
+  await rejects(t.call(u.custB, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)',
     [w.k1, 'UTR1234567', '2026-12-01', 'k-ok-00001']), 'INVALID_REQUEST');  // B cannot reuse A's key
   await rejects(t.call(u.custA, 'public.owner_confirm_payment($1)', [first.payment_id]), 'NOT_ALLOWED');
   const n = (await t.sql('select count(*)::int n from public.ledger_entries where payment_id = $1', [first.payment_id]))[0].n;

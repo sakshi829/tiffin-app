@@ -18,6 +18,8 @@ export interface BusinessSettings {
   box_ask_after_hours: number; box_reminder_morning: string; box_reminder_evening: string;
   box_fee_enabled: boolean; box_fee_since: IsoDate | null; box_free_days: number; box_fee_per_day_paise: number;
   box_lost_after_days: number; box_lost_fee_paise: number;
+  /** customers may add a tip for the team when paying (T138) */
+  tips_enabled: boolean; bill_period: 'weekly' | 'monthly'; auto_bills: boolean;
   version: number;
 }
 
@@ -94,7 +96,7 @@ export interface LocationNode {
 }
 
 export interface Payment {
-  id: Uuid; customer_id: Uuid; amount_paise: number; method: 'cash' | 'upi' | 'bank' | 'other'; utr: string | null;
+  id: Uuid; customer_id: Uuid; amount_paise: number; tip_paise?: number; method: 'cash' | 'upi' | 'bank' | 'other'; utr: string | null;
   paid_on: IsoDate; status: 'submitted' | 'confirmed' | 'rejected'; submitted_by_role: 'customer' | 'owner';
   note: string | null; rejected_reason: string | null; proof_path: string | null; created_at: string;
 }
@@ -198,7 +200,7 @@ export interface AttendanceRow { staff_id: Uuid; display_name: string; shifts: n
 
 /** Owner's "to confirm" list (owner_pending_payments). same_utr_count = other non-rejected payments with this UTR. */
 export interface PendingPayment {
-  id: Uuid; customer_id: Uuid; customer_name: string | null; amount_paise: number; method: string; utr: string | null;
+  id: Uuid; customer_id: Uuid; customer_name: string | null; amount_paise: number; tip_paise: number; method: string; utr: string | null;
   paid_on: IsoDate; proof_path: string | null; note: string | null; created_at: string; same_utr_count: number;
 }
 
@@ -216,3 +218,42 @@ export type LoyaltyProgress = { active: false } | {
   active: true; delivered: number; every_n: number; toward_next: number; to_go: number;
   reward_label: string; reward_paise: number; rewards_given: number;
 };
+
+// ---------------------------------------------------------------- payment terms (T138)
+export interface PartPaymentAllowance {
+  id: Uuid; amount_now_paise: number; remaining_paise: number; remaining_mode: 'next_bill' | 'by_date'; remaining_due: IsoDate | null;
+  created_at?: string;
+}
+/** customer_payment_terms() / owner_payment_terms(): what can be paid now. */
+export interface PaymentTerms {
+  billing_mode: 'postpaid' | 'advance'; balance_paise: number; pending_paise: number; payable_paise: number;
+  tips_enabled?: boolean; allowance: PartPaymentAllowance | null;
+  agreed_rest?: { remaining_paise: number; remaining_mode: 'next_bill' | 'by_date'; remaining_due: IsoDate | null } | null;
+}
+export interface TipBox {
+  collected_paise: number; shared_paise: number; to_share_paise: number;
+  tips: { id: Uuid; customer_name: string; tip_paise: number; paid_on: IsoDate; confirmed_at: string }[];
+  payouts: { id: Uuid; amount_paise: number; note: string; created_at: string }[];
+}
+
+// ---------------------------------------------------------------- weekly / monthly bills (T139)
+export type BillPeriod = 'weekly' | 'monthly';
+/** One bill as the customer and owner lists show it (a re-made bill has updated = true; the replaced one is left out). */
+export interface BillRow {
+  id: Uuid; bill_no: string; period_start: IsoDate; period_end: IsoDate; closing_balance_paise: number; due_date: IsoDate;
+  updated: boolean; change_note: string | null; outstanding_paise: number; generated_at?: string;
+}
+/** customer_bill_period() */
+export interface CustomerBillPeriod {
+  period: BillPeriod; auto: boolean;
+  pending: { requested: BillPeriod; created_at: string } | null;
+  declined: { requested: BillPeriod; reason: string | null; decided_at: string } | null;
+}
+/** owner_customer_billing() */
+export interface OwnerCustomerBilling {
+  customer_period: BillPeriod | null; kitchen_period: BillPeriod; period: BillPeriod; auto: boolean; kitchen_auto: boolean;
+  pending: { id: Uuid; requested: BillPeriod; note: string | null; created_at: string } | null;
+  bills: BillRow[];
+}
+/** owner_bill_period_requests() */
+export interface BillPeriodRequest { id: Uuid; customer_id: Uuid; customer_name: string; requested: BillPeriod; note: string | null; created_at: string }

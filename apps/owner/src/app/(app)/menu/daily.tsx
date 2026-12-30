@@ -37,7 +37,7 @@ export default function DailyMenu() {
     <Screen>
       <Stack.Screen options={{ title: tr('Today\'s menu') }} />
       <Card>
-        <DateField label={tr('Date')} value={date} onChange={setDate} />
+        <DateField label={tr('Date')} value={date} onChange={setDate} min={istToday()} />
         <Chips value={slot} onChange={setSlot} options={[{ value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }]} />
         <Field label={tr('What\'s cooking')} value={text} onChangeText={setText} multiline maxLength={500}
           placeholder={tr('e.g. Bhindi masala, dal tadka, jeera rice, 4 chapati')} />

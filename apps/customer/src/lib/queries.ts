@@ -5,6 +5,7 @@ import {
   addDays, cols, istToday, type AddonMenuItem, type BoxToReturn, type BusinessSettings, type ChatMessage, type Closure, type CustomerSkip,
   type LedgerEntry, type LoyaltyProgress, type ReferralRequest,
   type LocationNode, type MealSlotRow, type MyOrder, type Payment, type Place, type SavedLocation,
+  type BillRow, type CustomerBillPeriod,
 } from '@amruta/shared';
 import { getSupabase } from './supabase';
 import { useMe } from './auth';
@@ -186,5 +187,24 @@ export function useBoxesToReturn() {
     refetchInterval: 5 * 60_000,
     queryFn: async () => (await rpc<BoxToReturn[]>('customer_boxes_to_return', { p_kitchen: k }))
       .map((b) => ({ ...b, per_day_paise: Number(b.per_day_paise), lost_fee_paise: Number(b.lost_fee_paise), charged_paise: Number(b.charged_paise) })),
+  });
+}
+
+/** My bills, newest first (a re-made bill replaces the old one), T139. */
+export function useMyBills() {
+  const k = useK();
+  return useQuery({
+    queryKey: ['me', k, 'bills'],
+    queryFn: async () => (await rpc<BillRow[]>('customer_bills', { p_kitchen: k }))
+      .map((b) => ({ ...b, closing_balance_paise: Number(b.closing_balance_paise), outstanding_paise: Number(b.outstanding_paise) })),
+  });
+}
+
+/** Weekly or monthly bills, and my request to change it (T139). */
+export function useBillPeriod() {
+  const k = useK();
+  return useQuery({
+    queryKey: ['me', k, 'bill_period'],
+    queryFn: () => rpc<CustomerBillPeriod>('customer_bill_period', { p_kitchen: k }),
   });
 }

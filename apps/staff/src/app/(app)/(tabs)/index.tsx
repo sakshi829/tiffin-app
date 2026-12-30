@@ -6,10 +6,10 @@ import {
   Screen, useAction, VegDot, useT,
 } from '@amruta/app-core';
 import { ScanBox } from '../../../components/ScanBox';
-import { addDays, formatDate, istToday, telLink, type MealSlot, type QueuedAction, type StaffTask } from '@amruta/shared';
+import { addDays, formatDate, istToday, istWhen, telLink, type MealSlot, type QueuedAction, type StaffTask } from '@amruta/shared';
 import { isDeliveryRole, isKitchenRole, useStaffMe } from '../../../lib/auth';
 import { useOfflineQueue } from '../../../lib/offline';
-import { usePackingInstructions, useTasks } from '../../../lib/queries';
+import { useBoxPickups, usePackingInstructions, useTasks } from '../../../lib/queries';
 
 function defaultSlot(): MealSlot {
   return new Date(Date.now() + 330 * 60_000).getUTCHours() < 16 ? 'lunch' : 'dinner';
@@ -211,6 +211,8 @@ function PhotoToggle({ bucketPath, label }: { bucketPath: string; label: string 
 function Stop({ task, pending }: { task: StaffTask; pending?: QueuedAction }) {
   const tr = useT();
   const q = useOfflineQueue();
+  const { staff } = useStaffMe();
+  const box = useBoxPickups(isDeliveryRole(staff)).data?.find((b) => b.order_id === task.order_id);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const call = telLink(task.customer_phone);
@@ -219,7 +221,8 @@ function Stop({ task, pending }: { task: StaffTask; pending?: QueuedAction }) {
     <View>
       <ListRow left={<VegDot veg={task.is_veg} />} title={task.customer_name}
         subtitle={[task.tiffin_type_name, task.addons.map((a) => `${a.name} × ${a.qty}`).join(', '),
-          task.location_text && task.location_path ? task.location_text : '', task.food_notes ? tr('Note: {note}', { note: task.food_notes }) : '']
+          task.location_text && task.location_path ? task.location_text : '', task.food_notes ? tr('Note: {note}', { note: task.food_notes }) : '',
+          task.status === 'delivered' && box?.kept_at ? tr('Box: {place} · {when}', { place: box.kept_at, when: box.kept_at_time ? istWhen(box.kept_at_time) : '' }) : '']
           .filter(Boolean).join(' · ')}
         right={<Badge text={shown} tone={pending ? 'warn' : task.status === 'delivered' ? 'good' : task.status === 'not_delivered' ? 'bad' : 'primary'} />}
         onPress={() => setOpen(!open)} />

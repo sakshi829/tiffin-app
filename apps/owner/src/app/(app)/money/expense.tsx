@@ -93,7 +93,7 @@ export default function ExpenseForm() {
           { value: 'running', label: 'Running cost' }, { value: 'investment', label: 'Investment (one-time)' },
         ]} />
         <Muted>{tr('Investments (boxes, mixer, fridge) are kept apart from monthly costs, so the report shows when they are paid back.')}</Muted>
-        <DateField label={tr('Date')} value={date} onChange={setDate} />
+        <DateField label={tr('Date')} value={date} onChange={setDate} max={istToday()} />
         <Field label={tr('Paid to (shop / person)')} value={vendor} onChangeText={setVendor} maxLength={100} />
         <Chips label={tr('Paid by')} value={method} onChange={setMethod} options={METHODS} />
         {isSalary || staffId ? (

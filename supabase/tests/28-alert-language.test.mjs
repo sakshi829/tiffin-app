@@ -5,7 +5,11 @@ import { buildWorld } from './helpers/world.mjs';
 import { rejects } from './helpers/db.mjs';
 
 let w, t, u;
-before(async () => { w = await buildWorld(); t = w.t; u = w.u; });
+before(async () => {
+  w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
+});
 after(async () => { await t.close(); });
 
 // One real example per template, in exactly the format the database writes.
@@ -76,6 +80,20 @@ const SAMPLES = {
   168: '₹150 added: your dinner box from Tue 01 Dec was not returned in 7 days.',
   169: 'Box received', 170: 'Your lunch box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
   171: 'Your dinner box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
+  // box kept (2900)
+  172: 'Box kept: Priya', 173: "Priya's lunch box from Tue 01 Dec is at: Ward 5.", 174: "Priya's dinner box from Tue 01 Dec is at: Ward 5.",
+  // part payment (3000)
+  175: 'Part payment allowed', 176: 'You can pay ₹4,500 now. The remaining ₹500 is added to your next bill.',
+  177: 'You can pay ₹4,500 now. The remaining ₹500 is due by Fri 08 Jan.',
+  // weekly / monthly bills (3100)
+  178: 'Your bill is updated', 179: '₹2,400 due by 08 Jan (bill AK-202612-00003). Reason: Gas problem',
+  180: 'Nothing due (bill AK-202612-00003). Reason: Gas problem',
+  181: 'Bill period request', 182: 'Priya asks for a bill every week.', 183: 'Priya asks for a bill every month.',
+  184: 'Bill period changed', 185: 'You now get a bill every week (Monday to Sunday).', 186: 'You now get a bill every month.',
+  187: 'Request not accepted', 188: 'Your request for a bill every week was not accepted.',
+  189: 'Your request for a bill every month was not accepted.',
+  190: 'Your request for a bill every week was not accepted. Reason: Gas problem',
+  191: 'Your request for a bill every month was not accepted. Reason: Gas problem',
 };
 // English that may legitimately remain: values (names, places, codes, reasons, labels) and AM/PM.
 const ALLOWED = /\b(Priya|Neha|Anil|City|Hospital|Ward|UTR|UPI|AM|PM|AK|Diwali|Gas|problem|No|such|payment|Pixel|free|salad|Roti|Salad|rent|Vegetables|Friday|Amruta's|Kitchen)\b/g;
@@ -128,7 +146,7 @@ test('real alerts arrive in each person\'s language; owner alerts, announcements
   await t.call(u.owner, 'public.owner_assign_orders($1, $2::uuid[], $3)', [w.k1, `{${ob.id}}`, w.staff.delivery]);
   assert.equal((await latest(u.delivery, 'route_ready'))[0].title, 'दोपहर का रूट तैयार');
   // payment confirmed (Hindi customer)
-  const p = await t.call(u.custB, 'public.customer_submit_payment($1, 50000, $2, $3, $4, null)', [w.k1, 'UTR99887766', '2026-12-01', 'k-lang-0001']);
+  const p = await t.call(u.custB, 'public.customer_submit_payment($1, 50000, 0, $2, $3, $4, null)', [w.k1, 'UTR99887766', '2026-12-01', 'k-lang-0001']);
   await t.call(u.owner, 'public.owner_confirm_payment($1)', [p.payment_id]);
   assert.deepEqual(await latest(u.custB, 'payment_confirmed'), [{ title: 'भुगतान मिला', body: '₹500 मिला। धन्यवाद!' }]);
   // the owner (English) gets English
@@ -144,7 +162,7 @@ test('real alerts arrive in each person\'s language; owner alerts, announcements
 test('owner alerts in the owner\'s language; the fixed voice-note line is translated, typed chat text never', async () => {
   const latest = (user, kind) => t.as(user, 'select title, body from public.notifications where kind = $1 order by created_at desc limit 1', [kind]);
   await t.call(u.owner, 'public.set_my_language($1)', ['mr']);
-  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 25000, $2, $3, $4, null)', [w.k1, 'UTR55443322', '2026-12-01', 'k-lang-0002']);
+  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 25000, 0, $2, $3, $4, null)', [w.k1, 'UTR55443322', '2026-12-01', 'k-lang-0002']);
   assert.ok(p.payment_id);
   const [owner] = await t.as(u.owner, "select title, body from public.notifications where kind = 'payment_submitted' and body like '%UTR55443322%'");   // same server time as earlier alerts
   assert.match(owner.title, /^.+ यांनी ₹250 भरले$/);

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AccessibilityInfo, ActivityIndicator, Animated, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
+  AccessibilityInfo, ActivityIndicator, Animated, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
   useColorScheme, useWindowDimensions, type PressableProps, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SymbolView } from 'expo-symbols';
-import { addDays, cleanNumericInput, formatDate, formatRupees, isIsoDate, istToday, NUMERIC_MAX_LENGTH, numericInputProblem, type NumericKind } from '@amruta/shared';
+import {
+  addDays, cleanNumericInput, formatDate, formatRupees, getDisplayLanguage, inDateRange, isIsoDate, istToday, MONTH_NAMES, monthGrid,
+  NUMERIC_MAX_LENGTH, numericInputProblem, shiftMonth, WEEKDAY_NAMES, type NumericKind,
+} from '@amruta/shared';
 import { toAppError, type AppError } from '../api';
 import { cardShadow, radius, space, useColors } from './theme';
 import { useT } from '../i18n';
@@ -131,6 +134,9 @@ export const ICONS = {
   lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
   leaf: { ios: 'leaf.fill', android: 'eco', web: 'eco' },
   note: { ios: 'note.text', android: 'sticky_note_2', web: 'sticky_note_2' },
+  calendar: { ios: 'calendar', android: 'event', web: 'event' },
+  star: { ios: 'star.fill', android: 'star', web: 'star' },
+  chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
 } satisfies Record<string, IconName>;
 
 /** Decorative icon (screen readers skip it; the text next to it says the same). */
@@ -151,6 +157,9 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 }) {
   const c = useColors();
   const tr = useT();
+  // small phones: three choices with icons do not fit, so the words stay and the icons go
+  const { width } = useWindowDimensions();
+  const showIcons = options.length < 3 || width >= 380;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label}
       style={{ flexDirection: 'row', backgroundColor: c.chip, borderRadius: radius.pill, padding: 4, gap: 4 }}>
@@ -164,7 +173,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
               flexDirection: 'row', gap: 6, paddingHorizontal: 8, backgroundColor: active ? c.primary : 'transparent',
               transform: [{ scale: pressed ? 0.97 : 1 }],
             }]}>
-            {o.icon ? <Icon name={o.icon} size={18} color={active ? c.onPrimary : c.muted} /> : null}
+            {o.icon && showIcons ? <Icon name={o.icon} size={18} color={active ? c.onPrimary : c.muted} /> : null}
             <Text numberOfLines={1} style={{ color: active ? c.onPrimary : c.text, fontWeight: active ? '700' : '600', fontSize: 15 }}>{tr(o.label)}</Text>
           </Pressable>
         );
@@ -312,8 +321,10 @@ const DEFAULT_TEXT_MAX_LENGTH = 500;
  * (letters never get in), and an unfinished / out-of-range value is explained under the box.
  * Screens and the database still check everything on Save.
  */
-export function Field({ label, error, hint, numeric, min, max, onChangeText, ...input }: TextInputProps & {
+export function Field({ label, error, hint, numeric, min, max, onChangeText, right, ...input }: TextInputProps & {
   label: string; error?: string | null; hint?: string; numeric?: NumericKind; min?: number; max?: number;
+  /** a button drawn at the end of the box (e.g. the calendar of a date box) */
+  right?: ReactNode;
 }) {
   const c = useColors();
   const tr = useT();
@@ -334,6 +345,7 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
   return (
     <View style={{ gap: space.xs }}>
       <Text style={[styles.label, { color: c.text }]}>{label}</Text>
+      <View style={right ? { flexDirection: 'row', alignItems: 'center', gap: space.sm } : undefined}>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={c.muted}
@@ -347,8 +359,10 @@ export function Field({ label, error, hint, numeric, min, max, onChangeText, ...
           : onChangeText}
         accessibilityHint={shown ?? hint}
         style={[styles.input, { color: c.text, borderColor: shown ? c.danger : c.inputBorder, backgroundColor: c.card },
-          input.multiline && { minHeight: 80, textAlignVertical: 'top' }]}
+          input.multiline && { minHeight: 80, textAlignVertical: 'top' }, right ? { flex: 1 } : null]}
       />
+      {right}
+      </View>
       {hint && !shown ? <Muted>{hint}</Muted> : null}
       {shown ? <Text accessibilityLiveRegion="polite" style={{ color: c.danger }}>{shown}</Text> : null}
       {showCount ? <Muted>{tr('{count} of {max} characters', { count: length, max: maxLength })}</Muted> : null}
@@ -440,23 +454,129 @@ export function Stepper({ value, onChange, min = 0, max = 20, label }: {
 }
 
 /** Date as YYYY-MM-DD with quick ±1 day / Today buttons (no native picker dependency). */
-export function DateField({ label, value, onChange, allowEmpty }: {
-  label: string; value: string; onChange: (v: string) => void; allowEmpty?: boolean;
+/**
+ * Date box: type it (YYYY-MM-DD) or pick it on the calendar (button at the end of the box).
+ * `min` / `max` (ISO dates) are the dates the server accepts: outside them the calendar greys the
+ * days out, the quick buttons switch off and a typed date is explained under the box.
+ */
+export function DateField({ label, value, onChange, allowEmpty, min, max }: {
+  label: string; value: string; onChange: (v: string) => void; allowEmpty?: boolean; min?: string | null; max?: string | null;
 }) {
   const tr = useT();
+  const c = useColors();
+  const [open, setOpen] = useState(false);
   const valid = isIsoDate(value);
-  const error = value === '' ? (allowEmpty ? null : 'Required') : valid ? null : 'Use YYYY-MM-DD';
+  const ok = (d: string) => inDateRange(d, min, max);
+  const error = value === '' ? (allowEmpty ? null : tr('Required'))
+    : !valid ? tr('Use YYYY-MM-DD')
+    : min && value < min ? tr('Choose {date} or later', { date: formatDate(min) })
+    : max && value > max ? tr('Choose {date} or earlier', { date: formatDate(max) })
+    : null;
+  const today = istToday();
   return (
     <View style={{ gap: space.xs }}>
-      <Field label={label} value={value} onChangeText={onChange} placeholder={tr('YYYY-MM-DD')} autoCapitalize="none"
-        keyboardType="numbers-and-punctuation" error={error} hint={valid ? formatDate(value) : undefined} />
+      <Field label={label} value={value} onChangeText={onChange} placeholder={tr('YYYY-MM-DD')} autoCapitalize="none" maxLength={10}
+        keyboardType="numbers-and-punctuation" error={error} hint={valid ? formatDate(value) : undefined}
+        right={
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Open calendar')} onPress={() => setOpen(true)} hitSlop={SMALL_SLOP}
+            style={({ pressed }) => ({ width: 50, height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: pressed ? c.accentSoft : c.chip, borderWidth: 1, borderColor: c.border })}>
+            <Icon name={ICONS.calendar} size={24} color={c.primary} />
+          </Pressable>
+        } />
       <RowWrap>
-        <Button small variant="secondary" title={tr('− 1 day')} disabled={!valid} onPress={() => onChange(addDays(value, -1))} />
-        <Button small variant="secondary" title={tr('Today')} onPress={() => onChange(istToday())} />
-        <Button small variant="secondary" title={tr('+ 1 day')} disabled={!valid} onPress={() => onChange(addDays(value, 1))} />
+        <Button small variant="secondary" title={tr('− 1 day')} disabled={!valid || !ok(addDays(value, -1))} onPress={() => onChange(addDays(value, -1))} />
+        <Button small variant="secondary" title={tr('Today')} disabled={!ok(today)} onPress={() => onChange(today)} />
+        <Button small variant="secondary" title={tr('+ 1 day')} disabled={!valid || !ok(addDays(value, 1))} onPress={() => onChange(addDays(value, 1))} />
         {allowEmpty && value !== '' ? <Button small variant="ghost" title={tr('Clear')} onPress={() => onChange('')} /> : null}
       </RowWrap>
+      <CalendarPopup visible={open} title={label} value={valid ? value : null} min={min} max={max}
+        onPick={(d) => { onChange(d); setOpen(false); }} onClose={() => setOpen(false)} />
     </View>
+  );
+}
+
+/** Month calendar in a small pop-up. Days outside min/max are greyed out and cannot be picked. */
+function CalendarPopup({ visible, title, value, min, max, onPick, onClose }: {
+  visible: boolean; title: string; value: string | null; min?: string | null; max?: string | null;
+  onPick: (d: string) => void; onClose: () => void;
+}) {
+  const tr = useT();
+  const c = useColors();
+  const { width } = useWindowDimensions();
+  const today = istToday();
+  // open on the chosen date's month, else today's (kept inside the allowed range)
+  const start = value ?? (min && today < min ? min : max && today > max ? max : today);
+  const [month, setMonth] = useState(shiftMonth(start, 0));
+  useEffect(() => { if (visible) setMonth(shiftMonth(start, 0)); }, [visible, start]);
+  const lang = getDisplayLanguage();
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const prevOk = !min || shiftMonth(month, 0) > min;                 // some day before this month is allowed
+  const nextOk = !max || shiftMonth(month, 1) <= max;
+  const cell = Math.floor((Math.min(width - 32, 380) - 2 * space.lg) / 7);
+  const weekdays = [1, 2, 3, 4, 5, 6, 0].map((d) => WEEKDAY_NAMES[lang][d]);
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable accessibilityLabel={tr('Close calendar')} onPress={onClose}
+        style={{ flex: 1, backgroundColor: c.overlay, alignItems: 'center', justifyContent: 'center', padding: space.lg }}>
+        <Pressable onPress={() => undefined} accessibilityViewIsModal
+          style={{ width: Math.min(width - 32, 380), backgroundColor: c.card, borderRadius: radius.lg, padding: space.lg, gap: space.sm, boxShadow: cardShadow(false) }}>
+          <Text style={{ color: c.muted, fontSize: 14, fontWeight: '600' }}>{title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <CalNav label={tr('Previous month')} glyph="‹" disabled={!prevOk} onPress={() => setMonth(shiftMonth(month, -1))} />
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1, textAlign: 'center', color: c.text, fontSize: 18, fontWeight: '800' }}>
+              {`${MONTH_NAMES[lang][m - 1]} ${y}`}
+            </Text>
+            <CalNav label={tr('Next month')} glyph="›" disabled={!nextOk} onPress={() => setMonth(shiftMonth(month, 1))} />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            {weekdays.map((d, i) => (
+              <Text key={i} style={{ width: cell, textAlign: 'center', color: c.muted, fontSize: 12, fontWeight: '700' }}>{d}</Text>
+            ))}
+          </View>
+          {monthGrid(month).map((week, wi) => (
+            <View key={wi} style={{ flexDirection: 'row' }}>
+              {week.map((d, di) => {
+                if (!d) return <View key={di} style={{ width: cell, height: cell }} />;
+                const allowed = inDateRange(d, min, max);
+                const chosen = d === value;
+                return (
+                  <Pressable key={d} accessibilityRole="button" accessibilityLabel={formatDate(d, 0)}
+                    accessibilityState={{ disabled: !allowed, selected: chosen }} aria-disabled={!allowed} aria-selected={chosen}
+                    disabled={!allowed} onPress={() => onPick(d)}
+                    style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
+                    {({ pressed }) => (
+                      <View style={{ width: cell - 6, height: cell - 6, borderRadius: (cell - 6) / 2, alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: chosen ? c.primary : pressed && allowed ? c.accentSoft : 'transparent',
+                        borderWidth: d === today && !chosen ? 1.5 : 0, borderColor: c.primary }}>
+                        <Text style={{ color: chosen ? c.onPrimary : allowed ? c.text : c.muted, opacity: allowed ? 1 : 0.4,
+                          fontSize: 16, fontWeight: chosen || d === today ? '800' : '500',
+                          textDecorationLine: allowed ? 'none' : 'line-through' }}>{Number(d.slice(8))}</Text>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: space.sm, marginTop: space.xs }}>
+            {inDateRange(today, min, max) ? <Button small variant="secondary" title={tr('Today')} onPress={() => onPick(today)} /> : null}
+            <Button small variant="ghost" title={tr('Cancel')} onPress={onClose} />
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function CalNav({ label, glyph, disabled, onPress }: { label: string; glyph: string; disabled: boolean; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} aria-disabled={disabled} onPress={onPress} hitSlop={SMALL_SLOP}
+      style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: pressed ? c.accentSoft : c.chip, opacity: disabled ? 0.35 : 1 })}>
+      <Text style={{ color: c.primary, fontSize: 24, fontWeight: '800', lineHeight: 26 }}>{glyph}</Text>
+    </Pressable>
   );
 }
 
@@ -548,3 +668,35 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: space.md, borderRadius: 999, justifyContent: 'center' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 56 },
 });
+
+/**
+ * Status shown the same way in every app (teal brand, T134): outline = still to come,
+ * soft green = done, red outline = went wrong, soft orange = needs attention, grey = not happening.
+ */
+export function StatusPill({ text, tone }: { text: string; tone: 'outline' | 'good' | 'bad' | 'warn' | 'muted' }) {
+  const c = useColors();
+  const look = {
+    outline: { bg: 'transparent', border: c.primary, fg: c.primary },
+    good: { bg: c.accentSoft, border: 'transparent', fg: c.success },
+    bad: { bg: 'transparent', border: c.danger, fg: c.danger },
+    warn: { bg: c.accentSoftOrange, border: 'transparent', fg: c.warning },
+    muted: { bg: c.chip, border: 'transparent', fg: c.muted },
+  }[tone];
+  return (
+    <View style={{ borderRadius: radius.pill, borderWidth: 1.5, borderColor: look.border, backgroundColor: look.bg, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' }}>
+      <Text style={{ color: look.fg, fontSize: 13, fontWeight: '700' }}>{text}</Text>
+    </View>
+  );
+}
+
+/** Round icon on a soft tint: the start of a card title or a list row. */
+export function IconBadge({ icon, tone = 'teal', size = 34 }: { icon: IconName; tone?: 'teal' | 'orange' | 'cream'; size?: number }) {
+  const c = useColors();
+  const bg = { teal: c.accentSoft, orange: c.accentSoftOrange, cream: c.cream }[tone];
+  const fg = { teal: c.primary, orange: c.warning, cream: c.primary }[tone];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={Math.round(size * 0.53)} color={fg} />
+    </View>
+  );
+}

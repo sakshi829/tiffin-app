@@ -7,7 +7,11 @@ import { buildWorld } from './helpers/world.mjs';
 import { rejects } from './helpers/db.mjs';
 
 let w, t, u;
-before(async () => { w = await buildWorld(); t = w.t; u = w.u; });
+before(async () => {
+  w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
+});
 after(async () => { await t.close(); });
 
 const TA = 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]';
@@ -68,7 +72,7 @@ test('after the clean-up deletes files, their references disappear (no "photo no
   await t.sql('insert into public.delivery_proofs (order_id, kitchen_id, customer_id, path) values ($1, $2, $3, $4)', [o.id, w.k1, w.cust.A, proof]);
   await t.sql(`insert into public.chat_messages (kitchen_id, customer_id, sender_role, body, voice_path, voice_seconds)
                values ($1, $2, 'customer', 'Voice note', $3, 5)`, [w.k1, w.cust.A, voice]);
-  const pay = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTR778899', '2026-12-01', 'k-forget-001']);
+  const pay = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTR778899', '2026-12-01', 'k-forget-001']);
   await t.sql('update public.payments set proof_path = $1 where id = $2', [shot, pay.payment_id]);
   const items = [{ bucket: 'delivery-proofs', name: proof }, { bucket: 'voice-notes', name: voice }, { bucket: 'payment-proofs', name: shot },
     { bucket: 'kitchen-media', name: `${w.k1}/qr.png` }];

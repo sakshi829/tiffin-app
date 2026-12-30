@@ -3,6 +3,7 @@
  * buttons, countdowns); every action is re-checked by the database.
  */
 import type { MyOrder } from './types.ts';
+import { formatDate } from './dates.ts';
 
 export interface MealActions {
   canChangeExtras: boolean;      // before the extras/skip cutoff
@@ -69,4 +70,11 @@ export function matchesSearch(text: string, query: string): boolean {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   const q = norm(query);
   return q === '' || norm(text).includes(q);
+}
+
+/** When something was reported: "2:45 PM" today, else "2:45 PM, Tue, 1 Dec" (India time). */
+export function istWhen(iso: string, nowMs: number = Date.now()): string {
+  const day = new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 10);
+  const today = new Date(nowMs + 330 * 60_000).toISOString().slice(0, 10);
+  return day === today ? istClock(iso) : `${istClock(iso)}, ${formatDate(day)}`;
 }

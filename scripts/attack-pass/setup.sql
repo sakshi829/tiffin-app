@@ -60,7 +60,8 @@ begin
 
   -- customer A reports a payment (stays pending: a target for "confirm it yourself")
   perform app.act_as((v_ids ->> 'custa')::uuid, false);
-  perform public.customer_submit_payment(k1, 10000, 'ATKUTR' || to_char(app.now(), 'YYMMDDHH24MI'), app.today(), gen_random_uuid()::text, 'attack pass');
+  update public.customers set billing_mode = 'advance' where kitchen_id = k1 and user_id = (v_ids ->> 'custa')::uuid;   -- T138: tops up any amount
+  perform public.customer_submit_payment(k1, 10000, 0, 'ATKUTR' || to_char(app.now(), 'YYMMDDHH24MI'), app.today(), gen_random_uuid()::text, 'attack pass');
 
   perform set_config('request.jwt.claims', '', true);
   raise notice 'Attack fixture ready. Kitchen 1: %  Kitchen 2: %', k1, k2;

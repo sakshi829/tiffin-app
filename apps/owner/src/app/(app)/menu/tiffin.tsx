@@ -141,7 +141,7 @@ export default function TiffinEdit() {
         ) : (
           <>
             <Field label={id ? tr('New price ₹ (leave empty to keep)') : tr('Price ₹')} value={price} onChangeText={setPrice} numeric="money" />
-            {price.trim() ? <DateField label={tr('Price applies from')} value={from} onChange={setFrom} /> : null}
+            {price.trim() ? <DateField label={tr('Price applies from')} value={from} onChange={setFrom} min={istToday()} /> : null}
             {history.map((p) => <ListRow key={p.effective_from} title={formatRupees(p.price_paise)} subtitle={tr('From {formatDate}', { formatDate: formatDate(p.effective_from) })} />)}
           </>
         )}

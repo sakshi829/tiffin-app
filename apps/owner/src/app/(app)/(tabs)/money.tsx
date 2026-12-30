@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { addDays, formatDate, formatRupees, istToday, monthRange, type PendingPayment } from '@amruta/shared';
+import { formatDate, formatRupees, istToday, monthRange, type PendingPayment } from '@amruta/shared';
 import { rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { PrivateImage, useT } from '@amruta/app-core';
-import { useBalances, usePendingPayments, useRefreshAll } from '../../../lib/queries';
+import { useBalances, useBillPeriodRequests, usePendingPayments, useRefreshAll, useSettings, useTipBox } from '../../../lib/queries';
 import { useInsights, useProfitLoss } from '../../../lib/finance';
 import { Badge, Body, Button, Card, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
 
@@ -42,8 +42,9 @@ export default function Money() {
             onPress={() => router.push({ pathname: '/customer/[id]', params: { id: d.customer_id } })} />
         ))}
       </Card>
+      <TipBoxCard />
       <Finance />
-      <MonthBills />
+      <BillsCard />
     </Screen>
   );
 }
@@ -84,24 +85,48 @@ function Finance() {
   );
 }
 
-/** One tap: a bill for every customer for last month (skips bills already made). Customers get "bill ready". */
-function MonthBills() {
+/** Bills (T139): made automatically each week/month; open period requests; "make due bills now". */
+function BillsCard() {
   const tr = useT();
   const { kitchenId } = useOwner();
   const refreshAll = useRefreshAll();
-  const lastMonth = monthRange(addDays(monthRange(istToday()).from, -1));
+  const settings = useSettings();
+  const requests = useBillPeriodRequests();
   const [made, setMade] = useState<number | null>(null);
   const run = useAction(async () => {
-    setMade(await rpc<number>('owner_generate_month_bills', { p_kitchen: kitchenId, p_month: lastMonth.from }));
+    setMade(await rpc<number>('owner_make_due_bills', { p_kitchen: kitchenId }));
     await refreshAll();
   });
+  const s = settings.data;
   return (
     <Card>
-      <H2>{tr('Monthly bills')}</H2>
-      <Muted>{formatDate(lastMonth.from)} – {formatDate(lastMonth.to)}</Muted>
-      <Button small variant="secondary" title={tr('Make bills for last month')} loading={run.busy} onPress={() => void run.run()} />
-      {made !== null ? <Body>{made === 0 ? tr('All bills for that month already exist.') : tr('{made} bills made; customers were told.', { made: made })}</Body> : null}
-      <ErrorText error={run.error} />
+      <H2>{tr('Bills')}</H2>
+      {s ? <Muted>{!s.auto_bills ? tr('Automatic bills are off. Make them here when you are ready.')
+        : s.bill_period === 'weekly' ? tr('Made automatically every Monday morning for the week before.')
+        : tr('Made automatically on the 1st morning for the month before.')}</Muted> : null}
+      {(requests.data ?? []).map((q) => (
+        <ListRow key={q.id} title={q.customer_name}
+          subtitle={q.requested === 'weekly' ? tr('Asks for a bill every week') : tr('Asks for a bill every month')}
+          right={<Badge text={tr('Decide')} tone="warn" />}
+          onPress={() => router.push({ pathname: '/customer/[id]', params: { id: q.customer_id } })} />
+      ))}
+      <Button small variant="secondary" title={tr('Make due bills now')} loading={run.busy} onPress={() => void run.run()} />
+      {made !== null ? <Body>{made === 0 ? tr('All due bills are already made.') : tr('{made} bills made; customers were told.', { made: made })}</Body> : null}
+      <ErrorText error={run.error ?? requests.error} />
+    </Card>
+  );
+}
+
+/** Tips for the team (T138): what is waiting to be shared out. */
+function TipBoxCard() {
+  const tr = useT();
+  const box = useTipBox();
+  if (!box.data || (box.data.collected_paise === 0)) return null;
+  return (
+    <Card>
+      <H2>{tr('Tip box')}</H2>
+      <Body bold>{tr('To share with the team: {amount}', { amount: formatRupees(box.data.to_share_paise) })}</Body>
+      <Button small variant="secondary" title={tr('Open tip box')} onPress={() => router.push('/money/tips')} />
     </Card>
   );
 }
@@ -116,7 +141,9 @@ function PendingPaymentRow({ payment, name }: { payment: PendingPayment; name: s
   const reject = useAction(async () => { await rpc('owner_reject_payment', { p_payment: payment.id, p_reason: reason.trim() }); await refreshAll(); });
   return (
     <View style={{ gap: 8, paddingVertical: 8 }}>
-      <ListRow title={`${name} · ${formatRupees(payment.amount_paise)}`}
+      <ListRow title={payment.tip_paise > 0
+        ? tr('{name} · {total} ({bill} + {tip} tip)', { name, total: formatRupees(payment.amount_paise), bill: formatRupees(payment.amount_paise - payment.tip_paise), tip: formatRupees(payment.tip_paise) })
+        : `${name} · ${formatRupees(payment.amount_paise)}`}
         subtitle={[`UTR ${payment.utr ?? '-'}`, `Paid ${formatDate(payment.paid_on)}`, payment.note ?? ''].filter(Boolean).join(' · ')} />
       {payment.same_utr_count > 0 ? (
         <Badge tone="warn" text={payment.same_utr_count === 1

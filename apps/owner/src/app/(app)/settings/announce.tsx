@@ -50,7 +50,7 @@ export default function Announce() {
         <Chips value={when} onChange={setWhen} options={[{ value: 'now', label: 'Send now' }, { value: 'later', label: 'Send later' }]} />
         {when === 'later' ? (
           <>
-            <DateField label={tr('Date')} value={date} onChange={setDate} />
+            <DateField label={tr('Date')} value={date} onChange={setDate} min={istToday()} max={addDays(istToday(), 60)} />
             <Field label={tr('Time')} value={time} onChangeText={setTime} placeholder={tr('9:00 AM')} maxLength={8} error={time && !parseTime(time) ? tr('e.g. 9:00 AM') : null} />
           </>
         ) : null}

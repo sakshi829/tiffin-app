@@ -8,6 +8,8 @@ import { rejects } from './helpers/db.mjs';
 let w, t, u, oA1;
 before(async () => {
   w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   oA1 = await w.order(w.cust.A, '2026-12-01', 'lunch');
   await t.call(u.custA, 'public.customer_request_addon($1, $2, 2)', [oA1.id, w.items.egg]);   // 2 x 1500
   await t.call(u.owner, 'public.owner_assign_orders($1, $2::uuid[], $3)', [w.k1, `{${oA1.id}}`, w.staff.delivery]);
@@ -41,7 +43,7 @@ test('owner correction delivered -> not delivered -> delivered keeps the ledger 
 });
 
 test('customer payment credits only after owner confirmation, and only once', async () => {
-  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 11000, $2, $3, $4, $5)', [w.k1, 'UTR555666777', '2026-12-01', 'pay-A-00001', 'Dec part 1']);
+  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 11000, 0, $2, $3, $4, $5)', [w.k1, 'UTR555666777', '2026-12-01', 'pay-A-00001', 'Dec part 1']);
   assert.equal(await balanceA(), 11000);
   await t.call(u.owner, 'public.owner_confirm_payment($1)', [p.payment_id]);
   await t.call(u.owner, 'public.owner_confirm_payment($1)', [p.payment_id]);
@@ -50,10 +52,10 @@ test('customer payment credits only after owner confirmation, and only once', as
 });
 
 test('rejected payment: no credit, UTR can be submitted again correctly', async () => {
-  const p = await t.call(u.custB, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTRBAD00001', '2026-12-01', 'pay-B-00001']);
+  const p = await t.call(u.custB, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTRBAD00001', '2026-12-01', 'pay-B-00001']);
   await rejects(t.call(u.owner, 'public.owner_reject_payment($1, null)', [p.payment_id]), 'REASON_REQUIRED');
   await t.call(u.owner, 'public.owner_reject_payment($1, $2)', [p.payment_id, 'UTR not found in bank']);
-  const again = await t.call(u.custB, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTRBAD00001', '2026-12-01', 'pay-B-00002']);
+  const again = await t.call(u.custB, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTRBAD00001', '2026-12-01', 'pay-B-00002']);
   assert.equal(again.status, 'submitted');
   assert.equal(Number(await t.call(u.custB, 'public.my_balance($1)', [w.k1])), 0);
 });
@@ -97,7 +99,7 @@ test('monthly bill reconciles with the ledger and is immutable', async () => {
   assert.equal(Number(bill.opening_balance_paise), 0);
   assert.match(bill.bill_no, /^AK-202612-\d{5}$/);
   assert.equal(bill.due_date.toISOString().slice(0, 10), '2026-12-10');   // + 7 grace days
-  await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-03']), 'duplicate key');
+  await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-03']), 'BILL_EXISTS');
   await rejects(t.sql('update public.bills set closing_balance_paise = 0'), 'IMMUTABLE');
   await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-31']), 'INVALID_DATES');
   assert.equal((await t.as(u.custA, 'select count(*)::int n from public.bills'))[0].n, 1);

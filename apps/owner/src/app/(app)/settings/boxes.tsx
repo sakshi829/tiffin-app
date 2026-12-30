@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Stack } from 'expo-router';
 import qrcode from 'qrcode-generator';
-import { formatDate, stickerSheetHtml } from '@amruta/shared';
+import { formatDate, istWhen, stickerSheetHtml } from '@amruta/shared';
 import { shareHtmlAsPdf, useT } from '@amruta/app-core';
 import { AppError, rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
@@ -49,7 +49,7 @@ export default function BoxesOut() {
         {list.length === 0 && !boxes.isLoading ? <Empty text={tr('All boxes are back.')} /> : null}
         {list.map((b) => (
           <ListRow key={b.order_id} title={b.customer_name}
-            subtitle={[b.kept_at ? tr('Kept at: {place}', { place: b.kept_at }) : tr('Customer has not said where'),
+            subtitle={[b.kept_at ? tr('Kept at: {place} ({when})', { place: b.kept_at, when: b.kept_at_time ? istWhen(b.kept_at_time) : '' }) : tr('Customer has not said where'),
               `${b.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')} ${formatDate(b.order_date)}`].join(' · ')}
             right={<>
               {b.days_out >= 3 ? <Badge text={tr('{days_out} days', { days_out: b.days_out })} tone="bad" /> : null}

@@ -17,10 +17,10 @@
 export const PUBLIC_TABLES = `announcements audit_log bill_late_fees bills box_charges box_movements boxes budgets business_settings
   chat_messages closures companies customer_price_overrides customer_saved_locations customer_skips customers daily_menu
   delivery_proofs devices expense_categories expenses ingredients invites item_ingredients item_prices items join_requests
-  kitchens ledger_entries location_nodes loyalty_rewards loyalty_rules meal_slots notification_prefs notifications
-  order_addons orders packing_instructions payments place_delivery_staff places recurring_expenses referral_requests
+  bill_period_requests kitchens ledger_entries location_nodes loyalty_rewards loyalty_rules meal_slots notification_prefs notifications
+  order_addons orders packing_instructions part_payment_allowances payments place_delivery_staff places recurring_expenses referral_requests
   slot_overrides special_menus staff_members staff_shifts subscription_addons subscriptions tiffin_type_items
-  tiffin_type_prices tiffin_types waste_entries`.split(/\s+/).filter(Boolean);
+  tiffin_type_prices tiffin_types tip_payouts waste_entries`.split(/\s+/).filter(Boolean);
 
 /** The signed-in test users (setup.sql makes them; their emails are you+atk-<name>@...). */
 export const USERS = ['owner1', 'custa', 'custb', 'custc', 'staff', 'stranger'];
@@ -92,11 +92,20 @@ export function buildChecks(x) {
   add('custa', "say customer B's box was not there (staff)", { rpc: 'staff_box_not_found', args: { p_order: x.orderB, p_idempotency_key: key() } });
   add('custa', 'boxes of kitchen 2', { rpc: 'customer_boxes_to_return', args: { p_kitchen: x.K2 } });
   add('custa', 'write a box charge', { insert: 'box_charges', values: { customer_id: x.B, order_id: x.orderB, kind: 'late', charge_date: x.today, amount_paise: 100 } });
+  add('custa', "allow themselves a part payment", { rpc: 'owner_allow_part_payment', args: { p_customer: x.A, p_amount_now_paise: 100, p_remaining_mode: 'next_bill', p_remaining_due: null } });
+  add('custa', 'read the tip box', { rpc: 'owner_tip_box', args: { p_kitchen: x.K1 } });
+  add('custa', 'share out tips', { rpc: 'owner_share_tips', args: { p_kitchen: x.K1, p_amount_paise: 100, p_note: 'x' } });
+  add('custa', 'give themselves weekly bills without asking', { rpc: 'owner_set_customer_billing', args: { p_customer: x.A, p_period: 'weekly', p_auto: false } });
+  add('custa', "read customer B's bills (owner view)", { rpc: 'owner_customer_billing', args: { p_customer: x.B } });
+  add('custa', 'change the kitchen bill period', { rpc: 'owner_set_billing_defaults', args: { p_kitchen: x.K1, p_period: 'weekly', p_auto: false } });
+  add('custa', 'make bills for the kitchen', { rpc: 'owner_make_due_bills', args: { p_kitchen: x.K1 } });
+  add('custa', 'bill period of kitchen 2', { rpc: 'customer_bill_period', args: { p_kitchen: x.K2 } });
+  add('custa', 'bills of kitchen 2', { rpc: 'customer_bills', args: { p_kitchen: x.K2 } });
   add('custa', "read customer B's loyalty", { rpc: 'loyalty_progress', args: { p_customer: x.B } });
   add('custa', 'balance in kitchen 2', { rpc: 'my_balance', args: { p_kitchen: x.K2 } });
   add('custa', 'meals of kitchen 2', { rpc: 'customer_my_orders', args: week(x.K2) }, { emptyOk: true });
   add('custa', 'message kitchen 2', { rpc: 'customer_send_message', args: { p_kitchen: x.K2, p_body: 'hello' } });
-  add('custa', 'report a payment to kitchen 2', { rpc: 'customer_submit_payment', args: { p_kitchen: x.K2, p_amount_paise: 10000, p_utr: 'ATKUTR999999', p_paid_on: x.today, p_idempotency_key: key(), p_note: null } });
+  add('custa', 'report a payment to kitchen 2', { rpc: 'customer_submit_payment', args: { p_kitchen: x.K2, p_amount_paise: 10000, p_tip_paise: 0, p_utr: 'ATKUTR999999', p_paid_on: x.today, p_idempotency_key: key(), p_note: null } });
   add('custa', 'confirm their own payment', { rpc: 'owner_confirm_payment', args: { p_payment: x.payA } });
   add('custa', 'record a cash payment for themself', { rpc: 'owner_record_payment', args: { p_customer: x.A, p_amount_paise: 100000, p_method: 'cash', p_utr: null, p_paid_on: x.today, p_note: null, p_idempotency_key: key() } });
   add('custa', 'add a credit to their own account', { rpc: 'owner_add_ledger_entry', args: { p_customer: x.A, p_kind: 'adjustment', p_amount_paise: -100000, p_note: 'x', p_order: null } });
