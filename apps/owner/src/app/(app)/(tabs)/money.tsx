@@ -5,7 +5,7 @@ import { addDays, formatDate, formatRupees, istToday, monthRange, type PendingPa
 import { rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { PrivateImage, useT } from '@amruta/app-core';
-import { useBalances, usePendingPayments, useRefreshAll } from '../../../lib/queries';
+import { useBalances, usePendingPayments, useRefreshAll, useTipBox } from '../../../lib/queries';
 import { useInsights, useProfitLoss } from '../../../lib/finance';
 import { Badge, Body, Button, Card, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
 
@@ -42,6 +42,7 @@ export default function Money() {
             onPress={() => router.push({ pathname: '/customer/[id]', params: { id: d.customer_id } })} />
         ))}
       </Card>
+      <TipBoxCard />
       <Finance />
       <MonthBills />
     </Screen>
@@ -106,6 +107,20 @@ function MonthBills() {
   );
 }
 
+/** Tips for the team (T138): what is waiting to be shared out. */
+function TipBoxCard() {
+  const tr = useT();
+  const box = useTipBox();
+  if (!box.data || (box.data.collected_paise === 0)) return null;
+  return (
+    <Card>
+      <H2>{tr('Tip box')}</H2>
+      <Body bold>{tr('To share with the team: {amount}', { amount: formatRupees(box.data.to_share_paise) })}</Body>
+      <Button small variant="secondary" title={tr('Open tip box')} onPress={() => router.push('/money/tips')} />
+    </Card>
+  );
+}
+
 function PendingPaymentRow({ payment, name }: { payment: PendingPayment; name: string }) {
   const tr = useT();
   const refreshAll = useRefreshAll();
@@ -116,7 +131,9 @@ function PendingPaymentRow({ payment, name }: { payment: PendingPayment; name: s
   const reject = useAction(async () => { await rpc('owner_reject_payment', { p_payment: payment.id, p_reason: reason.trim() }); await refreshAll(); });
   return (
     <View style={{ gap: 8, paddingVertical: 8 }}>
-      <ListRow title={`${name} · ${formatRupees(payment.amount_paise)}`}
+      <ListRow title={payment.tip_paise > 0
+        ? tr('{name} · {total} ({bill} + {tip} tip)', { name, total: formatRupees(payment.amount_paise), bill: formatRupees(payment.amount_paise - payment.tip_paise), tip: formatRupees(payment.tip_paise) })
+        : `${name} · ${formatRupees(payment.amount_paise)}`}
         subtitle={[`UTR ${payment.utr ?? '-'}`, `Paid ${formatDate(payment.paid_on)}`, payment.note ?? ''].filter(Boolean).join(' · ')} />
       {payment.same_utr_count > 0 ? (
         <Badge tone="warn" text={payment.same_utr_count === 1

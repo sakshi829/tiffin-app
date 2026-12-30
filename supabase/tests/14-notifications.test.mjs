@@ -5,7 +5,11 @@ import { buildWorld, IST } from './helpers/world.mjs';
 import { rejects } from './helpers/db.mjs';
 
 let w, t, u;
-before(async () => { w = await buildWorld(); t = w.t; u = w.u; });
+before(async () => {
+  w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
+});
 after(async () => { await t.close(); });
 
 const inbox = async (user, kind) =>
@@ -55,8 +59,8 @@ test('day off: one message per customer (whole day), and "open again" when undon
 });
 
 test('payments: submitted -> owner; confirmed / rejected -> customer', async () => {
-  const p1 = await t.call(u.custA, 'public.customer_submit_payment($1, 120000, $2, $3, $4, null)', [w.k1, 'UTRNOTIF0001', '2026-12-02', 'notif-pay-01']);
-  const p2 = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTRNOTIF0002', '2026-12-02', 'notif-pay-02']);
+  const p1 = await t.call(u.custA, 'public.customer_submit_payment($1, 120000, 0, $2, $3, $4, null)', [w.k1, 'UTRNOTIF0001', '2026-12-02', 'notif-pay-01']);
+  const p2 = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTRNOTIF0002', '2026-12-02', 'notif-pay-02']);
   const owner = await inbox(u.owner, 'payment_submitted');
   assert.deepEqual(owner.map((n) => n.title).sort(), ['Priya paid ₹1200', 'Priya paid ₹50']);
   await t.call(u.owner, 'public.owner_confirm_payment($1)', [p1.payment_id]);

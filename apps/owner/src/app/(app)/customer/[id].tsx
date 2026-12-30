@@ -12,6 +12,7 @@ import {
 } from '../../../lib/queries';
 import { Badge, Body, Button, Card, Chips, ErrorText, H2, ListRow, Loading, Muted, RowWrap, SavedNote, Screen, useAction } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
+import { PartPaymentCard } from '../../../components/PartPaymentCard';
 
 const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const STATUS_TEXT: Record<CustomerStatus, string> = { active: 'Active', paused: 'Paused', stopped: 'Stopped', archived: 'Archived' };
@@ -200,10 +201,12 @@ export default function CustomerDetail() {
         </RowWrap>
         {(payments.data ?? []).slice(0, 5).map((p) => (
           <ListRow key={p.id} title={`${formatRupees(p.amount_paise)} · ${p.method.toUpperCase()}`}
-            subtitle={[formatDate(p.paid_on), p.utr ? `UTR ${p.utr}` : ''].filter(Boolean).join(' · ')}
+            subtitle={[formatDate(p.paid_on), p.utr ? `UTR ${p.utr}` : '',
+              Number(p.tip_paise ?? 0) > 0 ? tr('incl. {tip} tip', { tip: formatRupees(Number(p.tip_paise)) }) : ''].filter(Boolean).join(' · ')}
             right={<Badge text={p.status} tone={p.status === 'confirmed' ? 'good' : p.status === 'rejected' ? 'bad' : 'warn'} />} />
         ))}
       </Card>
+      <PartPaymentCard customerId={c.id} />
     </Screen>
   );
 }

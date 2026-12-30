@@ -157,6 +157,9 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
 }) {
   const c = useColors();
   const tr = useT();
+  // small phones: three choices with icons do not fit, so the words stay and the icons go
+  const { width } = useWindowDimensions();
+  const showIcons = options.length < 3 || width >= 380;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label}
       style={{ flexDirection: 'row', backgroundColor: c.chip, borderRadius: radius.pill, padding: 4, gap: 4 }}>
@@ -170,7 +173,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
               flexDirection: 'row', gap: 6, paddingHorizontal: 8, backgroundColor: active ? c.primary : 'transparent',
               transform: [{ scale: pressed ? 0.97 : 1 }],
             }]}>
-            {o.icon ? <Icon name={o.icon} size={18} color={active ? c.onPrimary : c.muted} /> : null}
+            {o.icon && showIcons ? <Icon name={o.icon} size={18} color={active ? c.onPrimary : c.muted} /> : null}
             <Text numberOfLines={1} style={{ color: active ? c.onPrimary : c.text, fontWeight: active ? '700' : '600', fontSize: 15 }}>{tr(o.label)}</Text>
           </Pressable>
         );

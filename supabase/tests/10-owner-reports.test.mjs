@@ -7,6 +7,8 @@ import { rejects } from './helpers/db.mjs';
 let w, t, u;
 before(async () => {
   w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   const a1 = await w.order(w.cust.A, '2026-12-01', 'lunch');
   await t.call(u.custA, 'public.customer_set_location($1, $2, null)', [a1.id, w.lab2]);
   await t.call(u.custA, 'public.customer_request_addon($1, $2, 2)', [a1.id, w.items.bhakri]);
@@ -14,7 +16,7 @@ before(async () => {
   await t.setNow(IST('2026-12-01', '13:15'));
   await t.call(u.owner, 'public.owner_set_order_status($1, $2, null)', [a1.id, 'delivered']);
   await t.call(u.owner, 'public.owner_record_payment($1, 5000, $2, null, $3, null, $4)', [w.cust.A, 'cash', '2026-12-01', 'rep-pay-0001']);
-  await t.call(u.custB, 'public.customer_submit_payment($1, 3000, $2, $3, $4, null)', [w.k1, 'UTRREP00001', '2026-12-01', 'rep-pay-0002']);
+  await t.call(u.custB, 'public.customer_submit_payment($1, 3000, 0, $2, $3, $4, null)', [w.k1, 'UTRREP00001', '2026-12-01', 'rep-pay-0002']);
 });
 after(async () => { await t.close(); });
 

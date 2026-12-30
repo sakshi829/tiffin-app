@@ -502,6 +502,19 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
 - [ ] **R7. Job exists:** SQL editor: `select jobname, schedule from cron.job where jobname = 'box-jobs';`
   **Test:** `box-jobs` with `*/15 * * * *` (8 jobs in total now).
 
+## S. Payments: exact amount, part payment, tips (T138) on staging
+
+- [ ] **S1. Exact amount:** a customer with something due opens Bills › Pay by UPI.
+  **Test:** "To pay ₹…" with **no box to change it**; with nothing due: "Nothing to pay right now."
+- [ ] **S2. Tip:** tap ₹20 (or Other) → "Total to send: … (₹… + ₹20 tip)" → enter a test UTR → Send (don't really pay).
+  **Test:** owner Money › To confirm shows "(₹… + ₹20 tip)"; after Confirm the customer's due goes down by the bill part only, and Money shows **Tip box: To share with the team: ₹20**.
+- [ ] **S3. Tip box:** Money › Open tip box → Amount shared ₹20, "How it was shared" → Save.
+  **Test:** "Collected ₹20 · Shared ₹20" and the share-out is listed.
+- [ ] **S4. Part payment:** owner › customer page › Part payment › Allow part payment → e.g. ₹50 now, "Due by a date".
+  **Test:** the customer gets "Part payment allowed"; Pay shows "The kitchen allowed you to pay now ₹50" with the rest and its date; after paying + Confirm the rest is still due; no late fee on it before that date.
+- [ ] **S5. Tips off:** Business & rules › Tips for the team → off (authenticator code).
+  **Test:** the customer's Pay screen shows no tip choices.
+
 ## Quick "is everything still OK?" routine (after any change)
 
 1. `npm test`: all green.

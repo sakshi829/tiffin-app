@@ -8,6 +8,8 @@ import { rejects } from './helpers/db.mjs';
 let w, t, u, oA, oB;
 before(async () => {
   w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   oA = await w.order(w.cust.A, '2026-12-01', 'lunch');
   oB = await w.order(w.cust.B, '2026-12-01', 'lunch');
   await t.call(u.owner, 'public.owner_assign_orders($1, $2::uuid[], $3)', [w.k1, `{${oA.id}}`, w.staff.delivery]);
@@ -52,7 +54,7 @@ test('path tricks are rejected: other kitchens, traversal, wrong types, extra fo
 });
 
 test('payment screenshot: own folder only, attach to own waiting payment only', async () => {
-  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTRSHOT0001', '2026-12-01', 'shot-pay-01']);
+  const p = await t.call(u.custA, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTRSHOT0001', '2026-12-01', 'shot-pay-01']);
   const name = `${w.k1}/${w.cust.A}/${p.payment_id}.jpg`;
   await put(u.custA, 'payment-proofs', name);
   await rejects(put(u.custA, 'payment-proofs', `${w.k1}/${w.cust.B}/${p.payment_id}.jpg`), 'row-level security');

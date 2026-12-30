@@ -8,13 +8,15 @@ import { rejects } from './helpers/db.mjs';
 let w, t, u;
 before(async () => {
   w = await buildWorld(); t = w.t; u = w.u;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   // create money rows for BOTH customers so leaks would be visible
   const oA = await w.order(w.cust.A, '2026-12-01', 'lunch');
   const oB = await w.order(w.cust.B, '2026-12-01', 'lunch');
   await t.call(u.owner, 'public.owner_set_order_status($1, $2, null)', [oA.id, 'delivered']);
   await t.call(u.owner, 'public.owner_set_order_status($1, $2, null)', [oB.id, 'delivered']);
-  await t.call(u.custA, 'public.customer_submit_payment($1, 5000, $2, $3, $4, null)', [w.k1, 'UTRA123456', '2026-12-01', 'idem-A-0001']);
-  await t.call(u.custB, 'public.customer_submit_payment($1, 7000, $2, $3, $4, null)', [w.k1, 'UTRB123456', '2026-12-01', 'idem-B-0001']);
+  await t.call(u.custA, 'public.customer_submit_payment($1, 5000, 0, $2, $3, $4, null)', [w.k1, 'UTRA123456', '2026-12-01', 'idem-A-0001']);
+  await t.call(u.custB, 'public.customer_submit_payment($1, 7000, 0, $2, $3, $4, null)', [w.k1, 'UTRB123456', '2026-12-01', 'idem-B-0001']);
   await t.as(u.owner, `insert into public.expenses (kitchen_id, expense_date, category_id, kind, amount_paise)
                        select $1, '2026-12-01', id, 'running', 50000 from public.expense_categories where kitchen_id = $1 limit 1`, [w.k1]);
 });

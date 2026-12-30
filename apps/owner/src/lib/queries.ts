@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   cols, istToday, type Announcement, type BoxOut, type ChatMessage, type ChatThread, type ReferralRequest, type StaffShift, type BusinessSettings, type Closure, type Customer, type CustomerBalance, type DayOrder, type Item,
   type ItemPrice, type LocationNode, type MealSlotRow, type Payment, type PendingPayment, type Place, type PriceRow, type StaffMember,
-  type Subscription, type SubscriptionAddon, type TiffinType, type TiffinTypeItem, type TiffinTypePrice,
+  type Subscription, type SubscriptionAddon, type TiffinType, type TiffinTypeItem, type TiffinTypePrice, type PaymentTerms, type TipBox,
 } from '@amruta/shared';
 import { getSupabase } from './supabase';
 import { rpc, run } from './api';
@@ -142,7 +142,7 @@ export function usePendingPayments() {
     queryKey: ['owner', k, 'payments', 'submitted'],
     // Includes how many OTHER payments carry the same UTR (a repeated UTR is accepted, then flagged here).
     queryFn: async () => (await rpc<PendingPayment[]>('owner_pending_payments', { p_kitchen: k }))
-      .map((p) => ({ ...p, amount_paise: Number(p.amount_paise), same_utr_count: Number(p.same_utr_count) })),
+      .map((p) => ({ ...p, amount_paise: Number(p.amount_paise), tip_paise: Number(p.tip_paise ?? 0), same_utr_count: Number(p.same_utr_count) })),
   });
 }
 
@@ -268,5 +268,32 @@ export function useDailyMenu(date: string) {
     queryKey: ['owner', k, 'daily_menu', date],
     queryFn: () => run<{ meal_slot: string; description: string }[]>(
       db().from('daily_menu').select(cols('daily_menu')).eq('kitchen_id', k).eq('menu_date', date)),
+  });
+}
+
+/** Tip box: tips from confirmed payments, what was shared out, what is left (T138). */
+export function useTipBox() {
+  const k = useK();
+  return useQuery({
+    queryKey: ['owner', k, 'tip_box'],
+    queryFn: async () => {
+      const b = await rpc<TipBox>('owner_tip_box', { p_kitchen: k });
+      return { ...b, collected_paise: Number(b.collected_paise), shared_paise: Number(b.shared_paise), to_share_paise: Number(b.to_share_paise),
+        tips: b.tips.map((t) => ({ ...t, tip_paise: Number(t.tip_paise) })), payouts: b.payouts.map((p) => ({ ...p, amount_paise: Number(p.amount_paise) })) };
+    },
+  });
+}
+
+/** What a customer can pay now, and any part payment the owner allowed (T138). */
+export function usePaymentTerms(customerId: string | undefined) {
+  const k = useK();
+  return useQuery({
+    queryKey: ['owner', k, 'payment_terms', customerId],
+    enabled: !!customerId,
+    queryFn: async () => {
+      const t = await rpc<PaymentTerms>('owner_payment_terms', { p_customer: customerId });
+      return { ...t, balance_paise: Number(t.balance_paise), pending_paise: Number(t.pending_paise), payable_paise: Number(t.payable_paise),
+        allowance: t.allowance ? { ...t.allowance, amount_now_paise: Number(t.allowance.amount_now_paise), remaining_paise: Number(t.allowance.remaining_paise) } : null };
+    },
   });
 }

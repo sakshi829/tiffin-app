@@ -10,6 +10,8 @@ const STALE = { mfaAgoSec: 3600 };   // owner signed in with MFA, but no authent
 async function fresh() {
   const w = await buildWorld();
   const { t, u } = w;
+  // T138: postpaid customers pay exactly what is due; this file tests other payment rules with advance customers
+  await t.sql(`update public.customers set billing_mode = 'advance' where id in ($1, $2)`, [w.cust.A, w.cust.B]);
   const fees = (cust) => t.sql(`select amount_paise::int as amt from public.ledger_entries where customer_id = $1 and kind = 'late_fee' order by created_at`, [cust]);
   const decisions = (cust) => t.sql(`select outcome, amount_paise::int as amt from public.bill_late_fees where customer_id = $1 order by created_at`, [cust]);
   const deliver = async (cust, date, slot = 'lunch') => {
@@ -22,7 +24,7 @@ async function fresh() {
     t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, $4)', [cust, from, to, dueDays]);
   const jobs = () => t.sql('select app.run_billing_jobs()');
   let k = 0;
-  const pay = async (user, amount, paidOn, utr) => (await t.call(user, 'public.customer_submit_payment($1, $2, $3, $4, $5, null)',
+  const pay = async (user, amount, paidOn, utr) => (await t.call(user, 'public.customer_submit_payment($1, $2, 0, $3, $4, $5, null)',
     [w.k1, amount, utr ?? `UTR${100000 + (++k)}`, paidOn, `key-${Date.now()}-${++k}`])).payment_id;
   return { w, t, u, fees, decisions, deliver, fee, bill, jobs, pay };
 }
