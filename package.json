@@ -19,5 +19,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "node-forge": "1.5.0"
   }
 }
