@@ -7,6 +7,7 @@ export default function Alerts() {
       { kind: 'route_ready', label: 'Route ready' },
       { kind: 'location_changed', label: 'Customer changed place' },
       { kind: 'late_skip', label: 'Customer skipped late' },
+      { kind: 'box_kept', label: 'Customer told where the box is' },
     ]} />
   );
 }

@@ -192,10 +192,12 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
   *Passed 30 Dec 2026 on staging: leave screen paused the chosen days. Date boxes now also have a calendar pop-up (T135).*
 - [ ] **G12. Box:** after the owner marks a meal Delivered, open it → "Where did you keep the box?" → Save.
   **Test:** the card shows "Box kept at: …" (owner/staff view comes in Phase 3b; meanwhile check Supabase table `box_movements`).
-- [ ] **G13. Pay by UPI:** Bills → Pay by UPI → amount pre-filled with what's due → "Open UPI app" (opens your UPI app with amount and note; **don't actually pay if testing**) → enter a test UTR → Send.
+- [x] **G13. Pay by UPI:** Bills → Pay by UPI → amount pre-filled with what's due → "Open UPI app" (opens your UPI app with amount and note; **don't actually pay if testing**) → enter a test UTR → Send.
   **Test:** Bills shows it as "Checking"; Owner app › Money › To confirm shows it. Confirm → customer balance drops and shows "Received". Try a second payment with a reason-rejection → customer sees "Not received" and the reason. Same UTR twice → "already been used".
-- [ ] **G14. Food notes:** Me → "no onion" → Save.
+  *Passed 30 Dec 2026 on staging: UTR 123456789012 sent; owner alert "Test one paid ₹80 · UPI reference 123456789012. Check your bank app, then confirm in Money."*
+- [x] **G14. Food notes:** Me → "no onion" → Save.
   **Test:** Owner app › Packing shows "Note: no onion".
+  *Passed 30 Dec 2026 on staging: "No Onion" saved in Me; owner Today › Packing shows "Note: No Onion" under Test one.*
 - [ ] **G15. Two customers stay separate:** create Test Two with another email and invite.
   **Test:** each phone shows only its own meals, bills and places. (Also proven by the automated tests.)
 - [ ] **G16. Sign out on all devices:** sign in on phone + laptop browser → on the phone tap "Sign out on all my devices".

@@ -11,6 +11,7 @@ export default function OwnerAlerts() {
         { kind: 'daily_summary', label: 'Final count after each cutoff' },
         { kind: 'payment_submitted', label: 'Customer reported a UPI payment' },
         { kind: 'late_skip', label: 'Customer skipped after the cutoff' },
+        { kind: 'box_kept', label: 'Customer told where the box is' },
         { kind: 'chat_message', label: 'Customer message' },
         { kind: 'referral_request', label: 'Customer referred a friend' },
         { kind: 'expense_due', label: 'Regular expense is due (rent, gas...)' },

@@ -4,7 +4,7 @@ import {
   Badge, Body, Button, Card, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, newIdempotencyKey, rpc, RowWrap, Screen, useAction, useT,
 } from '@amruta/app-core';
 import { ScanBox } from '../../../components/ScanBox';
-import { formatDate, type BoxOut } from '@amruta/shared';
+import { formatDate, istWhen, type BoxOut } from '@amruta/shared';
 import { isDeliveryRole, useStaffMe } from '../../../lib/auth';
 import { useOfflineQueue } from '../../../lib/offline';
 import { useBoxPickups } from '../../../lib/queries';
@@ -69,7 +69,7 @@ function Pickup({ box }: { box: BoxOut }) {
   return (
     <View>
       <ListRow title={box.customer_name}
-        subtitle={[box.kept_at ? tr('Kept at: {place}', { place: box.kept_at }) : box.location_path ?? box.location_text ?? '',
+        subtitle={[box.kept_at ? tr('Kept at: {place} ({when})', { place: box.kept_at, when: box.kept_at_time ? istWhen(box.kept_at_time) : '' }) : box.location_path ?? box.location_text ?? '',
           `${box.meal_slot === 'lunch' ? tr('Lunch') : tr('Dinner')} ${formatDate(box.order_date)}`].filter(Boolean).join(' · ')}
         right={box.days_out >= 2 ? <Badge text={tr('{days_out} days', { days_out: box.days_out })} tone="warn" /> : undefined}
         onPress={() => setOpen(!open)} />

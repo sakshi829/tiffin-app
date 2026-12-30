@@ -379,7 +379,6 @@ export const HI: Readonly<Record<string, string>> = {
   "Hide photo": "फ़ोटो छिपाएँ",
   "How to pack: {name}": "कैसे पैक करें: {name}",
   "If this is a mistake, ask the owner to turn it back on.": "अगर यह गलती है, तो मालिक से फिर चालू करने को कहें।",
-  "Kept at: {place}": "यहाँ रखा: {place}",
   "Kitchen": "किचन",
   "Kitchen & delivery": "किचन और डिलीवरी",
   "Mark not found": "नहीं मिला मार्क करें",
@@ -1279,4 +1278,8 @@ export const HI: Readonly<Record<string, string>> = {
   "Previous month": "पिछला महीना",
   "Required": "ज़रूरी",
   "Use YYYY-MM-DD": "YYYY-MM-DD ऐसे लिखें",
+  // box location reaches owner and staff (T137)
+  "Box: {place} · {when}": "डिब्बा: {place} · {when}",
+  "Customer told where the box is": "ग्राहक ने बताया डिब्बा कहाँ है",
+  "Kept at: {place} ({when})": "यहाँ रखा: {place} ({when})",
 };

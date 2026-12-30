@@ -5,13 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Icon, ICONS, PrivateImage, radius, Segmented, SkeletonCard, space, useColors, useT, useUnreadCount, type IconName } from '@amruta/app-core';
 import { getSupabase } from '../../../lib/supabase';
 import {
-  addDays, describeLocation, describeSlotTimes, formatDate, groupByLocation, istToday, summarizeDay, telLink,
+  addDays, describeLocation, describeSlotTimes, formatDate, groupByLocation, istToday, istWhen, summarizeDay, telLink,
   whatsappLink, type DayOrder, type MealSlot,
 } from '@amruta/shared';
 import { useOwner } from '../../../lib/auth';
 import { rpc, run } from '../../../lib/api';
 import { useStepUp } from '../../../lib/stepup';
-import { useDayOrders, useMealSlots, useRefreshAll, useSettings, useSlotOverrides, useStaff } from '../../../lib/queries';
+import { useBoxesOut, useDayOrders, useMealSlots, useRefreshAll, useSettings, useSlotOverrides, useStaff } from '../../../lib/queries';
 import { Body, Button, Card, ErrorText, Field, H2, Muted, RowWrap, Screen, useAction, VegDot } from '../../../ui/kit';
 
 type View3 = 'kitchen' | 'packing' | 'delivery';
@@ -282,6 +282,8 @@ function DeliveryView({ orders, date }: { orders: DayOrder[]; date: string }) {
   const { kitchenId } = useOwner();
   const refreshAll = useRefreshAll();
   const staff = useStaff();
+  const boxes = useBoxesOut();
+  const boxOf = (id: string) => boxes.data?.find((b) => b.order_id === id);
   const [open, setOpen] = useState<string | null>(null);
   const active = orders.filter((o) => ['scheduled', 'delivered', 'not_delivered'].includes(o.status));
   const others = orders.filter((o) => !active.includes(o));
@@ -323,6 +325,9 @@ function DeliveryView({ orders, date }: { orders: DayOrder[]; date: string }) {
                   <Detail text={[o.tiffin_type_name, o.addons.map((a) => `${a.name} × ${a.qty}`).join(', ')].filter(Boolean).join(' · ')} />
                   {o.location_text && o.location_path ? <Detail icon={ICONS.pin} text={describeLocation(o)} /> : null}
                   {o.assigned_staff_name ? <Detail icon={ICONS.work} text={tr('By {name}', { name: o.assigned_staff_name })} /> : null}
+                  {o.status === 'delivered' && boxOf(o.order_id)?.kept_at ? (
+                    <Detail icon={ICONS.box} text={tr('Box: {place} · {when}', { place: boxOf(o.order_id)!.kept_at!, when: istWhen(boxOf(o.order_id)!.kept_at_time!) })} />
+                  ) : null}
                 </>}
                 right={<StatusPill status={o.status} />} />
               {open === o.order_id ? <OrderActions order={o} onDone={() => setOpen(null)} /> : null}

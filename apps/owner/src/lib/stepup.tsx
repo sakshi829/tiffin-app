@@ -4,7 +4,7 @@ import { AppError, toAppError } from './api';
 import { verifiedTotpFactorId, verifyTotp } from './mfa';
 import { Body, Button, Card, ErrorText, Field, H2, Muted } from '../ui/kit';
 import { space, useColors } from '../ui/theme';
-import { useT } from '@amruta/app-core';
+import { IconBadge, ICONS, useT } from '@amruta/app-core';
 
 /**
  * Dangerous owner actions (prices, staff, waivers, settings, unlinking) need an
@@ -66,9 +66,13 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
     <StepUpContext.Provider value={withStepUp}>
       {children}
       <Modal visible={visible} transparent animationType="fade" onRequestClose={cancel}>
-        <View style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'center', padding: space.lg }}>
-          <Card>
-            <H2>{tr('Confirm it\'s you')}</H2>
+        <View style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'center', alignItems: 'center', padding: space.lg }}>
+          {/* a centred card, never wider than a phone screen (laptops too) */}
+          <Card style={{ width: '100%', maxWidth: 440, padding: space.xl, borderRadius: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <IconBadge icon={ICONS.lock} />
+              <H2>{tr('Confirm it\'s you')}</H2>
+            </View>
             <Body>{tr('Enter the 6-digit code from your authenticator app.')}</Body>
             <Muted>{tr('Needed for prices, staff, waivers and settings. Valid for 10 minutes.')}</Muted>
             <Field label={tr('Authenticator code')} value={code} onChangeText={setCode} numeric="integer"

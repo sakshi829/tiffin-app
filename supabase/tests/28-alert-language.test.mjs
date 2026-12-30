@@ -76,6 +76,8 @@ const SAMPLES = {
   168: '₹150 added: your dinner box from Tue 01 Dec was not returned in 7 days.',
   169: 'Box received', 170: 'Your lunch box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
   171: 'Your dinner box from Tue 01 Dec is back. The ₹150 lost-box charge is cancelled.',
+  // box kept (2900)
+  172: 'Box kept: Priya', 173: "Priya's lunch box from Tue 01 Dec is at: Ward 5.", 174: "Priya's dinner box from Tue 01 Dec is at: Ward 5.",
 };
 // English that may legitimately remain: values (names, places, codes, reasons, labels) and AM/PM.
 const ALLOWED = /\b(Priya|Neha|Anil|City|Hospital|Ward|UTR|UPI|AM|PM|AK|Diwali|Gas|problem|No|such|payment|Pixel|free|salad|Roti|Salad|rent|Vegetables|Friday|Amruta's|Kitchen)\b/g;

@@ -55,3 +55,11 @@ test('location search is forgiving', () => {
   assert.equal(matchesSearch('Pathology Lab', 'ward'), false);
   assert.equal(matchesSearch('anything', ''), true);
 });
+
+test('istWhen: time only today, time and day otherwise (India time)', async () => {
+  const { istWhen } = await import('./customer.ts');
+  const now = Date.parse('2026-12-30T09:00:00Z');   // 2:30 PM IST, Wed 30 Dec
+  assert.equal(istWhen('2026-12-30T09:15:00Z', now), '2:45 PM');
+  assert.equal(istWhen('2026-12-29T09:15:00Z', now), '2:45 PM, Tue, 29 Dec');
+  assert.equal(istWhen('2026-12-29T19:00:00Z', now), '12:30 AM');   // already 30 Dec in India
+});
