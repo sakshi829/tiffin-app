@@ -61,9 +61,10 @@ Why not done here: these are dashboard settings in your Supabase account.
 - [x] **C1. Brevo as custom SMTP** (Authentication → SMTP).
   **Test:** "Send test email" (or sign in on the app) arrives within a minute, **not in spam**.
   *Staging: set 26 Nov 2026 (smtp-relay.brevo.com:587, key "supabase-staging", sender name Amruta's Kitchen). Passed 4 Dec 2026: emails arrive in the Gmail inbox within a minute (sender shown as ...@...brevosend.com: Brevo's own domain for a Gmail sender; fine).*
-- [ ] **C2. Email templates send a code:** "Magic Link" and "Confirm signup" contain `{{ .Token }}`.
+- [x] **C2. Email templates send a code:** "Magic Link" and "Confirm signup" contain `{{ .Token }}`.
   **Test:** signing in on the app sends an email with a **6-digit number**, not only a link.
   *Staging: both templates set 26 Nov 2026 (code only, no link); Email OTP length 6, expiry 600 s. Magic Link (existing users) passed 26 Nov 2026. NOT yet for new users: on 4 Dec a brand-new address got Supabase's default "Confirm your email address" link email, so the Confirm signup template still has to be set to the code version (Setup step 5); re-test with a new address.*
+  *Passed 30 Dec 2026 on staging: Confirm signup template saved (subject "Your Amruta's Kitchen code", body with {{ .Token }}); a brand-new address (Gmail +test1) got the code email, signed in with it and saw only "Enter your invite code".*
 - [x] **C3. MFA (TOTP) enabled.**
   **Test:** the Owner app's first sign-in shows "Set up your authenticator".
   *Staging: TOTP Enabled 26 Nov 2026 (phone MFA off: paid). Passed 26 Nov 2026: first owner sign-in showed "Set up your authenticator"; the QR was blank on the web (fixed in 8dc8f7f), then scan + code worked; 1 verified TOTP factor, no leftovers.*
