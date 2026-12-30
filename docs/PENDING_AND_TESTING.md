@@ -515,6 +515,21 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
 - [ ] **S5. Tips off:** Business & rules › Tips for the team → off (authenticator code).
   **Test:** the customer's Pay screen shows no tip choices.
 
+## T. Weekly or monthly bills, made automatically (T139) on staging
+
+- [ ] **T1. Kitchen default:** Settings › Business & rules › **Bills** → "Every month" or "Every week (Mon–Sun)", and "Make bills automatically" (authenticator code).
+  **Test:** Money › Bills says "Made automatically on the 1st morning…" (or "every Monday morning…").
+- [ ] **T2. One customer weekly:** owner › Test one's page › **Bills** → "Every week (Mon–Sun)".
+  **Test:** the customer gets "Bill period changed"; their Bills tab says "You get a bill every week (Monday to Sunday)."
+- [ ] **T3. Customer asks:** customer › Bills tab › **Ask for a bill every month** (note optional) → Send request.
+  **Test:** owner gets "Bill period request"; Money › Bills lists it → tap → Decline with a reason (customer sees the reason), ask again → Accept (period changes).
+- [ ] **T4. Automatic bills:** on Mon 4 Jan (weekly) / Fri 1 Jan (monthly) at about 10:00 the bills appear by themselves.
+  **Test:** customer gets "Your bill is ready"; owner customer page › Bills lists it. Or tap **Money › Make due bills now** to make due ones at once.
+- [ ] **T5. Re-make a bill:** customer page › Bills › **Re-make bill** → new "Due by" date + reason → Save new bill.
+  **Test:** the customer gets "Your bill is updated … Reason: …"; the old bill disappears from both lists and gets no reminder or late fee.
+- [ ] **T6. Automatic off for one customer:** switch "Make bills automatically" off on their page.
+  **Test:** no automatic bill for them; make one yourself via Statement › Save as bill.
+
 ## Quick "is everything still OK?" routine (after any change)
 
 1. `npm test`: all green.

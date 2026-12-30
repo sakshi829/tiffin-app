@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { addDays, formatDate, formatRupees, istToday, monthRange, type PendingPayment } from '@amruta/shared';
+import { formatDate, formatRupees, istToday, monthRange, type PendingPayment } from '@amruta/shared';
 import { rpc } from '../../../lib/api';
 import { useOwner } from '../../../lib/auth';
 import { PrivateImage, useT } from '@amruta/app-core';
-import { useBalances, usePendingPayments, useRefreshAll, useTipBox } from '../../../lib/queries';
+import { useBalances, useBillPeriodRequests, usePendingPayments, useRefreshAll, useSettings, useTipBox } from '../../../lib/queries';
 import { useInsights, useProfitLoss } from '../../../lib/finance';
 import { Badge, Body, Button, Card, Empty, ErrorText, Field, H2, ListRow, Loading, Muted, RowWrap, Screen, useAction } from '../../../ui/kit';
 
@@ -44,7 +44,7 @@ export default function Money() {
       </Card>
       <TipBoxCard />
       <Finance />
-      <MonthBills />
+      <BillsCard />
     </Screen>
   );
 }
@@ -85,24 +85,34 @@ function Finance() {
   );
 }
 
-/** One tap: a bill for every customer for last month (skips bills already made). Customers get "bill ready". */
-function MonthBills() {
+/** Bills (T139): made automatically each week/month; open period requests; "make due bills now". */
+function BillsCard() {
   const tr = useT();
   const { kitchenId } = useOwner();
   const refreshAll = useRefreshAll();
-  const lastMonth = monthRange(addDays(monthRange(istToday()).from, -1));
+  const settings = useSettings();
+  const requests = useBillPeriodRequests();
   const [made, setMade] = useState<number | null>(null);
   const run = useAction(async () => {
-    setMade(await rpc<number>('owner_generate_month_bills', { p_kitchen: kitchenId, p_month: lastMonth.from }));
+    setMade(await rpc<number>('owner_make_due_bills', { p_kitchen: kitchenId }));
     await refreshAll();
   });
+  const s = settings.data;
   return (
     <Card>
-      <H2>{tr('Monthly bills')}</H2>
-      <Muted>{formatDate(lastMonth.from)} – {formatDate(lastMonth.to)}</Muted>
-      <Button small variant="secondary" title={tr('Make bills for last month')} loading={run.busy} onPress={() => void run.run()} />
-      {made !== null ? <Body>{made === 0 ? tr('All bills for that month already exist.') : tr('{made} bills made; customers were told.', { made: made })}</Body> : null}
-      <ErrorText error={run.error} />
+      <H2>{tr('Bills')}</H2>
+      {s ? <Muted>{!s.auto_bills ? tr('Automatic bills are off. Make them here when you are ready.')
+        : s.bill_period === 'weekly' ? tr('Made automatically every Monday morning for the week before.')
+        : tr('Made automatically on the 1st morning for the month before.')}</Muted> : null}
+      {(requests.data ?? []).map((q) => (
+        <ListRow key={q.id} title={q.customer_name}
+          subtitle={q.requested === 'weekly' ? tr('Asks for a bill every week') : tr('Asks for a bill every month')}
+          right={<Badge text={tr('Decide')} tone="warn" />}
+          onPress={() => router.push({ pathname: '/customer/[id]', params: { id: q.customer_id } })} />
+      ))}
+      <Button small variant="secondary" title={tr('Make due bills now')} loading={run.busy} onPress={() => void run.run()} />
+      {made !== null ? <Body>{made === 0 ? tr('All due bills are already made.') : tr('{made} bills made; customers were told.', { made: made })}</Body> : null}
+      <ErrorText error={run.error ?? requests.error} />
     </Card>
   );
 }

@@ -99,7 +99,7 @@ test('monthly bill reconciles with the ledger and is immutable', async () => {
   assert.equal(Number(bill.opening_balance_paise), 0);
   assert.match(bill.bill_no, /^AK-202612-\d{5}$/);
   assert.equal(bill.due_date.toISOString().slice(0, 10), '2026-12-10');   // + 7 grace days
-  await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-03']), 'duplicate key');
+  await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-03']), 'BILL_EXISTS');
   await rejects(t.sql('update public.bills set closing_balance_paise = 0'), 'IMMUTABLE');
   await rejects(t.call(u.owner, 'public.owner_generate_bill($1, $2::date, $3::date, null)', [w.cust.A, '2026-12-01', '2026-12-31']), 'INVALID_DATES');
   assert.equal((await t.as(u.custA, 'select count(*)::int n from public.bills'))[0].n, 1);

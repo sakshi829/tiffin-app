@@ -13,6 +13,7 @@ import {
 import { Badge, Body, Button, Card, Chips, ErrorText, H2, ListRow, Loading, Muted, RowWrap, SavedNote, Screen, useAction } from '../../../ui/kit';
 import { useT } from '@amruta/app-core';
 import { PartPaymentCard } from '../../../components/PartPaymentCard';
+import { CustomerBillsCard } from '../../../components/CustomerBillsCard';
 
 const DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const STATUS_TEXT: Record<CustomerStatus, string> = { active: 'Active', paused: 'Paused', stopped: 'Stopped', archived: 'Archived' };
@@ -207,6 +208,7 @@ export default function CustomerDetail() {
         ))}
       </Card>
       <PartPaymentCard customerId={c.id} />
+      <CustomerBillsCard customerId={c.id} name={c.full_name} />
     </Screen>
   );
 }

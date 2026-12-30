@@ -19,7 +19,7 @@ export interface BusinessSettings {
   box_fee_enabled: boolean; box_fee_since: IsoDate | null; box_free_days: number; box_fee_per_day_paise: number;
   box_lost_after_days: number; box_lost_fee_paise: number;
   /** customers may add a tip for the team when paying (T138) */
-  tips_enabled: boolean;
+  tips_enabled: boolean; bill_period: 'weekly' | 'monthly'; auto_bills: boolean;
   version: number;
 }
 
@@ -235,3 +235,25 @@ export interface TipBox {
   tips: { id: Uuid; customer_name: string; tip_paise: number; paid_on: IsoDate; confirmed_at: string }[];
   payouts: { id: Uuid; amount_paise: number; note: string; created_at: string }[];
 }
+
+// ---------------------------------------------------------------- weekly / monthly bills (T139)
+export type BillPeriod = 'weekly' | 'monthly';
+/** One bill as the customer and owner lists show it (a re-made bill has updated = true; the replaced one is left out). */
+export interface BillRow {
+  id: Uuid; bill_no: string; period_start: IsoDate; period_end: IsoDate; closing_balance_paise: number; due_date: IsoDate;
+  updated: boolean; change_note: string | null; outstanding_paise: number; generated_at?: string;
+}
+/** customer_bill_period() */
+export interface CustomerBillPeriod {
+  period: BillPeriod; auto: boolean;
+  pending: { requested: BillPeriod; created_at: string } | null;
+  declined: { requested: BillPeriod; reason: string | null; decided_at: string } | null;
+}
+/** owner_customer_billing() */
+export interface OwnerCustomerBilling {
+  customer_period: BillPeriod | null; kitchen_period: BillPeriod; period: BillPeriod; auto: boolean; kitchen_auto: boolean;
+  pending: { id: Uuid; requested: BillPeriod; note: string | null; created_at: string } | null;
+  bills: BillRow[];
+}
+/** owner_bill_period_requests() */
+export interface BillPeriodRequest { id: Uuid; customer_id: Uuid; customer_name: string; requested: BillPeriod; note: string | null; created_at: string }

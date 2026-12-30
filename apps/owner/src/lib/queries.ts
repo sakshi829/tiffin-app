@@ -3,6 +3,7 @@ import {
   cols, istToday, type Announcement, type BoxOut, type ChatMessage, type ChatThread, type ReferralRequest, type StaffShift, type BusinessSettings, type Closure, type Customer, type CustomerBalance, type DayOrder, type Item,
   type ItemPrice, type LocationNode, type MealSlotRow, type Payment, type PendingPayment, type Place, type PriceRow, type StaffMember,
   type Subscription, type SubscriptionAddon, type TiffinType, type TiffinTypeItem, type TiffinTypePrice, type PaymentTerms, type TipBox,
+  type BillRow, type BillPeriodRequest, type OwnerCustomerBilling,
 } from '@amruta/shared';
 import { getSupabase } from './supabase';
 import { rpc, run } from './api';
@@ -295,5 +296,29 @@ export function usePaymentTerms(customerId: string | undefined) {
       return { ...t, balance_paise: Number(t.balance_paise), pending_paise: Number(t.pending_paise), payable_paise: Number(t.payable_paise),
         allowance: t.allowance ? { ...t.allowance, amount_now_paise: Number(t.allowance.amount_now_paise), remaining_paise: Number(t.allowance.remaining_paise) } : null };
     },
+  });
+}
+
+const billRow = (b: BillRow): BillRow => ({ ...b, closing_balance_paise: Number(b.closing_balance_paise), outstanding_paise: Number(b.outstanding_paise) });
+
+/** One customer's bill period, automatic bills, open request and recent bills (T139). */
+export function useCustomerBilling(customerId: string | undefined) {
+  const k = useK();
+  return useQuery({
+    queryKey: ['owner', k, 'customer_billing', customerId],
+    enabled: !!customerId,
+    queryFn: async () => {
+      const b = await rpc<OwnerCustomerBilling>('owner_customer_billing', { p_customer: customerId });
+      return { ...b, bills: (b.bills ?? []).map(billRow) };
+    },
+  });
+}
+
+/** Customers asking for a different bill period (T139). */
+export function useBillPeriodRequests() {
+  const k = useK();
+  return useQuery({
+    queryKey: ['owner', k, 'bill_period_requests'],
+    queryFn: () => rpc<BillPeriodRequest[]>('owner_bill_period_requests', { p_kitchen: k }),
   });
 }

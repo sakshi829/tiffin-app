@@ -12,6 +12,7 @@ export default function OwnerAlerts() {
         { kind: 'payment_submitted', label: 'Customer reported a UPI payment' },
         { kind: 'late_skip', label: 'Customer skipped after the cutoff' },
         { kind: 'box_kept', label: 'Customer told where the box is' },
+        { kind: 'bill_period_request', label: 'Customer asked for weekly or monthly bills' },
         { kind: 'chat_message', label: 'Customer message' },
         { kind: 'referral_request', label: 'Customer referred a friend' },
         { kind: 'expense_due', label: 'Regular expense is due (rent, gas...)' },

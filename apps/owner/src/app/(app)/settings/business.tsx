@@ -158,6 +158,7 @@ export default function BusinessSettingsScreen() {
           </>
         ) : null}
       </Card>
+      {s ? <BillsCard period={s.bill_period} auto={s.auto_bills} /> : null}
       <TipsCard on={!!s?.tips_enabled} />
       <Card>
         <H2>{tr('Advance customers')}</H2>
@@ -181,6 +182,32 @@ export default function BusinessSettingsScreen() {
 }
 
 /** Tips for the team (T138): customers may add one when paying by UPI. Saved at once. */
+/** Weekly or monthly bills for everyone, made automatically (T139). One customer can differ: set it on their page. */
+function BillsCard({ period, auto }: { period: 'weekly' | 'monthly'; auto: boolean }) {
+  const tr = useT();
+  const { kitchenId } = useOwner();
+  const withStepUp = useStepUp();
+  const refreshAll = useRefreshAll();
+  const save = useAction(async (next: { period: 'weekly' | 'monthly'; auto: boolean }) => {
+    await withStepUp(() => rpc('owner_set_billing_defaults', { p_kitchen: kitchenId, p_period: next.period, p_auto: next.auto }));
+    await refreshAll();
+  });
+  return (
+    <Card>
+      <H2>{tr('Bills')}</H2>
+      <Chips value={period} onChange={(v) => void save.run({ period: v, auto })}
+        options={[{ value: 'monthly', label: 'Every month' }, { value: 'weekly', label: 'Every week (Mon–Sun)' }]} />
+      <SwitchRow label={tr('Make bills automatically')} value={auto} onValueChange={(v) => void save.run({ period, auto: v })}
+        hint={auto
+          ? (period === 'weekly' ? tr('Weekly bills are made every Monday morning for the week before.') : tr('Monthly bills are made on the 1st morning for the month before.'))
+          : tr('Off: make bills yourself from Money › Bills.')} />
+      <Muted>{tr('For one customer, change it on their page. Customers can also ask for a different period.')}</Muted>
+      <ErrorText error={save.error} />
+      <SavedNote action={save} />
+    </Card>
+  );
+}
+
 function TipsCard({ on }: { on: boolean }) {
   const tr = useT();
   const { kitchenId } = useOwner();

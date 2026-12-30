@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Badge, Body, Button, Card, Empty, ErrorText, H2, Hero, Icon, ICONS, ListRow, Muted, Screen, shareHtmlAsPdf, Skeleton, space, useAction, useColors, useT } from '@amruta/app-core';
 import { addDays, formatDate, formatRupees, istToday, statementHtml } from '@amruta/shared';
 import { useMe } from '../../../lib/auth';
+import { BillsCard } from '../../../components/BillsCard';
 import { useBalance, useLedger, useLoyaltyProgress, useMyPayments, useRefreshAll, useSettings } from '../../../lib/queries';
 
 const KIND: Record<string, string> = {
@@ -52,6 +53,8 @@ export default function Money() {
         <ErrorText error={balance.error} />
         <Button title={tr('Pay by UPI')} onPress={() => router.push('/pay')} />
       </Hero>
+
+      <BillsCard />
 
       {loyalty.data?.active ? (
         <Card>

@@ -85,6 +85,15 @@ const SAMPLES = {
   // part payment (3000)
   175: 'Part payment allowed', 176: 'You can pay ₹4,500 now. The remaining ₹500 is added to your next bill.',
   177: 'You can pay ₹4,500 now. The remaining ₹500 is due by Fri 08 Jan.',
+  // weekly / monthly bills (3100)
+  178: 'Your bill is updated', 179: '₹2,400 due by 08 Jan (bill AK-202612-00003). Reason: Gas problem',
+  180: 'Nothing due (bill AK-202612-00003). Reason: Gas problem',
+  181: 'Bill period request', 182: 'Priya asks for a bill every week.', 183: 'Priya asks for a bill every month.',
+  184: 'Bill period changed', 185: 'You now get a bill every week (Monday to Sunday).', 186: 'You now get a bill every month.',
+  187: 'Request not accepted', 188: 'Your request for a bill every week was not accepted.',
+  189: 'Your request for a bill every month was not accepted.',
+  190: 'Your request for a bill every week was not accepted. Reason: Gas problem',
+  191: 'Your request for a bill every month was not accepted. Reason: Gas problem',
 };
 // English that may legitimately remain: values (names, places, codes, reasons, labels) and AM/PM.
 const ALLOWED = /\b(Priya|Neha|Anil|City|Hospital|Ward|UTR|UPI|AM|PM|AK|Diwali|Gas|problem|No|such|payment|Pixel|free|salad|Roti|Salad|rent|Vegetables|Friday|Amruta's|Kitchen)\b/g;
