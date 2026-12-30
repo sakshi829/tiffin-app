@@ -175,7 +175,7 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
   *Passed 4 Dec 2026 on staging (web, phone size).*
 - [x] **G5. Today screen:** shows today's and tomorrow's lunch with the tiffin, "Delivery around 1:30 PM", "You can skip or add extras until 11:00 AM (in …)", and either the customer's usual place ("To: …") or "⚠ Tell us where you are today".
   *Passed 4 Dec 2026: Fri + Sat lunch, Veg Standard, 1:30 PM, "To: City hospital > Ward 1", countdown "in 9 h 45 min" / "in 1 d 9 h".*
-- [ ] **G6. Location:** Where I am → search "ward" → pick Ward 5 → add "bed 12" → Save.
+- [x] **G6. Location:** Where I am → search "ward" → pick Ward 5 → add "bed 12" → Save. _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** the card shows "To: City Hospital > Ward 5 (bed 12)". **Owner app › Today › Delivery** shows Test One under that place. Next day, "Same as yesterday" appears. After the location cutoff the button disappears.
 - [x] **G7. Extras:** Extras → Egg + 1 → Bhakri + 2.
   **Test:** prices shown match the menu; the card lists them; **Owner app › Packing** shows them. Remove one → it disappears.
@@ -487,9 +487,9 @@ Setup: [SETUP_PERSONAL_LAPTOP.md](SETUP_PERSONAL_LAPTOP.md) step **19**.
 
 Prepare: Owner › More › Business & rules › **Tiffin box returns**. For testing set "Ask them this many hours after delivery" to **0** (put it back to 3 after testing). Leave charges **off** until R5.
 
-- [ ] **R1. Card after delivery:** owner marks Test One's lunch Delivered (Today › Delivery).
+- [x] **R1. Card after delivery:** owner marks Test One's lunch Delivered (Today › Delivery). _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** within 15 minutes the customer gets "Where is your lunch box?" and Today shows **"Where is your tiffin box?"** at the top with "Lunch box · <date>".
-- [ ] **R2. Kept at my delivery place:** tap it.
+- [x] **R2. Kept at my delivery place:** tap it. _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** "✓ Thank you! We will collect it from there.", the card goes; Owner › More › Boxes not back shows "Kept at: <place>"; Staff app › Boxes shows it under "Customer told us where".
 - [x] **R3. Not there:** Staff app › Boxes › tap the customer › **Not there** (or owner: Boxes not back › Not there). _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** the customer gets "Box not found …"; the card is back with "We could not find it where you said. Where is it now?"; "Kept somewhere else" → type a place → Save.
@@ -499,7 +499,7 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
   **Test:** a box delivered **after** switching on and not answered: next day "Box charge started" and later "Box charge added"; Bills shows "Box not returned" / "Box lost". A box delivered **before** switching on is never charged. Mark it Collected → "Box received", the lost-box charge is reversed.
 - [ ] **R6. Per customer:** Owner › customer › Edit › Box charges → "No box charges" (authenticator code).
   **Test:** that customer is never charged; "Own amounts" uses its own ₹.
-- [ ] **R7. Job exists:** SQL editor: `select jobname, schedule from cron.job where jobname = 'box-jobs';`
+- [x] **R7. Job exists:** SQL editor: `select jobname, schedule from cron.job where jobname = 'box-jobs';` _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** `box-jobs` with `*/15 * * * *` (8 jobs in total now).
 
 ## S. Payments: exact amount, part payment, tips (T138) on staging
@@ -510,7 +510,7 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
   **Test:** owner Money › To confirm shows "(₹… + ₹20 tip)"; after Confirm the customer's due goes down by the bill part only, and Money shows **Tip box: To share with the team: ₹20**.
 - [x] **S3. Tip box:** Money › Open tip box → Amount shared ₹20, "How it was shared" → Save. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** "Collected ₹20 · Shared ₹20" and the share-out is listed.
-- [ ] **S4. Part payment:** owner › customer page › Part payment › Allow part payment → e.g. ₹50 now, "Due by a date".
+- [x] **S4. Part payment:** owner › customer page › Part payment › Allow part payment → e.g. ₹50 now, "Due by a date". _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026: "Allowed: ₹50 now", customer sees it.)_
   **Test:** the customer gets "Part payment allowed"; Pay shows "The kitchen allowed you to pay now ₹50" with the rest and its date; after paying + Confirm the rest is still due; no late fee on it before that date.
 - [ ] **S5. Tips off:** Business & rules › Tips for the team → off (authenticator code).
   **Test:** the customer's Pay screen shows no tip choices.
@@ -525,9 +525,9 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
   **Test:** owner gets "Bill period request"; Money › Bills lists it → tap → Decline with a reason (customer sees the reason), ask again → Accept (period changes).
 - [ ] **T4. Automatic bills:** on Mon 4 Jan (weekly) / Fri 1 Jan (monthly) at about 10:00 the bills appear by themselves.
   **Test:** customer gets "Your bill is ready"; owner customer page › Bills lists it. Or tap **Money › Make due bills now** to make due ones at once.
-- [ ] **T5. Re-make a bill:** customer page › Bills › **Re-make bill** → new "Due by" date + reason → Save new bill.
+- [x] **T5. Re-make a bill:** customer page › Bills › **Re-make bill** → new "Due by" date + reason → Save new bill. _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** the customer gets "Your bill is updated … Reason: …"; the old bill disappears from both lists and gets no reminder or late fee.
-- [ ] **T6. Automatic off for one customer:** switch "Make bills automatically" off on their page.
+- [x] **T6. Automatic off for one customer:** switch "Make bills automatically" off on their page. _(Staging, 30 Dec 2026, checked by Claude in Chrome.)_
   **Test:** no automatic bill for them; make one yourself via Statement › Save as bill.
 
 ## Quick "is everything still OK?" routine (after any change)
