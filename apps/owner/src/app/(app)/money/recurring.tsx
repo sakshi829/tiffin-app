@@ -59,7 +59,7 @@ export default function Recurring() {
           options={(cats.data ?? []).filter((c) => c.active).map((c) => ({ value: c.id, label: c.name }))} />
         <Field label={tr('Amount ₹ *')} value={amount} onChangeText={setAmount} numeric="money" />
         <Chips label={tr('Every')} value={every} onChange={setEvery} options={[{ value: 'monthly', label: 'Month' }, { value: 'weekly', label: 'Week' }]} />
-        <DateField label={tr('Next due date')} value={nextDue} onChange={setNextDue} />
+        <DateField label={tr('Next due date')} value={nextDue} onChange={setNextDue} min={istToday()} />
         <Field label={tr('Paid to')} value={vendor} onChangeText={setVendor} maxLength={100} />
         <Chips label={tr('Paid by')} value={method} onChange={setMethod} options={METHODS} />
         <ErrorText error={add.error} />

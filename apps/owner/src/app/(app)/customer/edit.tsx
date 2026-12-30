@@ -97,7 +97,7 @@ export default function CustomerEdit() {
         <Chips value={billing} onChange={setBilling} options={[
           { value: 'postpaid', label: 'Pays monthly' }, { value: 'advance', label: 'Pays in advance' },
         ]} />
-        <DateField label={tr('Joined on')} value={joined} onChange={setJoined} />
+        <DateField label={tr('Joined on')} value={joined} onChange={setJoined} max={istToday()} />
         <Field label={tr('Free late skips per month (empty = kitchen default)')} value={freeSkips} onChangeText={setFreeSkips}
           numeric="integer" min={0} max={31} maxLength={2} />
       </Card>

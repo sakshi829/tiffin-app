@@ -120,7 +120,7 @@ function OneDayChange({ existing }: { existing: { override_date: string; meal_sl
             .filter(Boolean).join(' · ')}
           right={<Button small variant="ghost" title={tr('Remove')} onPress={() => void remove.run(o.override_date, o.meal_slot)} />} />
       ))}
-      <DateField label={tr('Date')} value={date} onChange={setDate} />
+      <DateField label={tr('Date')} value={date} onChange={setDate} min={istToday()} />
       <Chips value={slot} onChange={setSlot} options={[{ value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }]} />
       <Field label={tr('Delivery time that day (optional)')} value={delivery} onChangeText={setDelivery} placeholder={tr('2:15 PM')} maxLength={8}
         error={delivery && !parseTime(delivery) ? tr('e.g. 1:30 PM or 13:30') : null} />

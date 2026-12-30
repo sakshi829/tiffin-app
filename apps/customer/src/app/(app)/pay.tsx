@@ -6,7 +6,7 @@ import {
   AppError, Body, Button, Card, DateField, ErrorText, Field, H2, isIosBrowser, Muted, newIdempotencyKey, pickAndUploadPhoto, PrivateImage,
   rpc, Screen, useAction, useT,
 } from '@amruta/app-core';
-import { formatRupees, isIsoDate, istToday, parseRupeesToPaise, upiPayLink } from '@amruta/shared';
+import { formatRupees, isIsoDate, istToday, parseRupeesToPaise, upiPayLink, addDays } from '@amruta/shared';
 import { useMe } from '../../lib/auth';
 import { useBalance, useRefreshAll, useSettings } from '../../lib/queries';
 
@@ -107,7 +107,7 @@ export default function Pay() {
         <Muted>{tr('After paying, your UPI app shows a 12-digit UTR / UPI reference number.')}</Muted>
         <Field label={tr('UTR / UPI reference')} value={utr} onChangeText={setUtr} autoCapitalize="characters" maxLength={30}
           error={utr && !/^[A-Za-z0-9]{6,30}$/.test(utr.replace(/\s/g, '')) ? tr('Letters and numbers only') : null} />
-        <DateField label={tr('Paid on')} value={paidOn} onChange={setPaidOn} />
+        <DateField label={tr('Paid on')} value={paidOn} onChange={setPaidOn} min={addDays(istToday(), -60)} max={istToday()} />
         <ErrorText error={submit.error} />
         <Button title={tr('Send to kitchen')} loading={submit.busy} disabled={paise === null || utr.replace(/\s/g, '').length < 6}
           onPress={() => void submit.run()} />

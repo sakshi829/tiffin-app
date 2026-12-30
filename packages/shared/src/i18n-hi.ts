@@ -1270,4 +1270,13 @@ export const HI: Readonly<Record<string, string>> = {
   // customer Today redesign (T134)
   "Extras {amount}": "अतिरिक्त {amount}",
   "Pause your meals for the days you are away.": "जिन दिनों आप बाहर हों, उन दिनों का खाना रोकें।",
+  // date boxes with a calendar
+  "Choose {date} or earlier": "{date} या उससे पहले की तारीख चुनें",
+  "Choose {date} or later": "{date} या उसके बाद की तारीख चुनें",
+  "Close calendar": "कैलेंडर बंद करें",
+  "Next month": "अगला महीना",
+  "Open calendar": "कैलेंडर खोलें",
+  "Previous month": "पिछला महीना",
+  "Required": "ज़रूरी",
+  "Use YYYY-MM-DD": "YYYY-MM-DD ऐसे लिखें",
 };

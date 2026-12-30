@@ -1270,4 +1270,13 @@ export const MR: Readonly<Record<string, string>> = {
   // customer Today redesign (T134)
   "Extras {amount}": "जादा पदार्थ {amount}",
   "Pause your meals for the days you are away.": "तुम्ही बाहेर असाल त्या दिवसांचे जेवण थांबवा.",
+  // date boxes with a calendar
+  "Choose {date} or earlier": "{date} किंवा त्याआधीची तारीख निवडा",
+  "Choose {date} or later": "{date} किंवा त्यानंतरची तारीख निवडा",
+  "Close calendar": "कॅलेंडर बंद करा",
+  "Next month": "पुढचा महिना",
+  "Open calendar": "कॅलेंडर उघडा",
+  "Previous month": "मागचा महिना",
+  "Required": "आवश्यक",
+  "Use YYYY-MM-DD": "YYYY-MM-DD असे लिहा",
 };

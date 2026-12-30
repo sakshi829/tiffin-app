@@ -68,9 +68,9 @@ export default function Specials() {
               const p = priceOn(t.prices, date);
               return { value: t.id, label: `${t.name}${p ? ` · ${formatRupees(p.price_paise)}` : ''}` };
             })} />
-            <DateField label={tr('Served on')} value={date} onChange={setDate} />
+            <DateField label={tr('Served on')} value={date} onChange={setDate} min={istToday()} max={addDays(istToday(), 60)} />
             <Chips value={slot} onChange={setSlot} options={[{ value: 'lunch', label: 'Lunch' }, { value: 'dinner', label: 'Dinner' }]} />
-            <DateField label={tr('Orders close on')} value={deadlineDate} onChange={setDeadlineDate} />
+            <DateField label={tr('Orders close on')} value={deadlineDate} onChange={setDeadlineDate} min={istToday()} max={isIsoDate(date) ? date : null} />
             <Field label={tr('Orders close at')} value={deadlineTime} onChangeText={setDeadlineTime} placeholder={tr('8:00 PM')} maxLength={8}
               error={deadlineTime && !parseTime(deadlineTime) ? tr('e.g. 8:00 PM') : null} />
             <Field label={tr('Maximum orders (empty = no limit)')} value={max} onChangeText={setMax} numeric="integer" min={1} max={1000} maxLength={4} />

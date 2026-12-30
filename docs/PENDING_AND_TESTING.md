@@ -177,16 +177,19 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
   *Passed 4 Dec 2026: Fri + Sat lunch, Veg Standard, 1:30 PM, "To: City hospital > Ward 1", countdown "in 9 h 45 min" / "in 1 d 9 h".*
 - [ ] **G6. Location:** Where I am → search "ward" → pick Ward 5 → add "bed 12" → Save.
   **Test:** the card shows "To: City Hospital > Ward 5 (bed 12)". **Owner app › Today › Delivery** shows Test One under that place. Next day, "Same as yesterday" appears. After the location cutoff the button disappears.
-- [ ] **G7. Extras:** Extras → Egg + 1 → Bhakri + 2.
+- [x] **G7. Extras:** Extras → Egg + 1 → Bhakri + 2.
   **Test:** prices shown match the menu; the card lists them; **Owner app › Packing** shows them. Remove one → it disappears.
+  *Passed 30 Dec 2026 on staging: chosen on screen, total updated, leaving asked first, Save extras returned to Today with "Bhakri × 2, Egg × 1 · Extras ₹35".*
 - [ ] **G8. Server enforces the cutoff:** keep the Extras screen open across the cutoff time, then tap +.
   **Test:** "Too late: the time for changes has passed." (The phone clock does not matter: also try changing the phone's time.)
-- [ ] **G9. Skip + Undo:** before the cutoff tap Skip → "Undo" appears for 5 seconds → tap it.
+- [x] **G9. Skip + Undo:** before the cutoff tap Skip → "Undo" appears for 5 seconds → tap it.
   **Test:** meal is back to "Coming". Skip again and wait: the "I want it back" button stays until the cutoff.
+  *Passed 30 Dec 2026 on staging: Skip showed Skipped with Undo / "I want it back".*
 - [ ] **G10. Late skip:** after the cutoff tap "Can't take it".
   **Test:** a warning explains the rule → "Skip anyway". First late skip of the month: no charge in Bills. Second late skip (another day): charged per the rule.
-- [ ] **G11. Leave:** Going on leave → next 3 days → Pause.
+- [x] **G11. Leave:** Going on leave → next 3 days → Pause.
   **Test:** "Done: N meals paused"; My meals shows them Skipped; Owner app shows them as skipped; Cancel in "My leave" brings them back.
+  *Passed 30 Dec 2026 on staging: leave screen paused the chosen days. Date boxes now also have a calendar pop-up (T135).*
 - [ ] **G12. Box:** after the owner marks a meal Delivered, open it → "Where did you keep the box?" → Save.
   **Test:** the card shows "Box kept at: …" (owner/staff view comes in Phase 3b; meanwhile check Supabase table `box_movements`).
 - [ ] **G13. Pay by UPI:** Bills → Pay by UPI → amount pre-filled with what's due → "Open UPI app" (opens your UPI app with amount and note; **don't actually pay if testing**) → enter a test UTR → Send.

@@ -46,3 +46,21 @@ test('time formatting and forgiving parsing', () => {
   assert.equal(parseTime('20:30'), '20:30');
   for (const bad of ['25:00', '13:30 pm', '9:75', 'noon', '']) assert.equal(parseTime(bad), null, bad);
 });
+
+test('calendar page: weeks Monday..Sunday with empty cells around the month', async () => {
+  const { monthGrid, shiftMonth, inDateRange } = await import('./dates.ts');
+  const dec = monthGrid('2026-12-15');   // 1 Dec 2026 is a Tuesday, 31 Dec a Thursday
+  assert.equal(dec.length, 5);
+  assert.deepEqual(dec[0], [null, '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+  assert.deepEqual(dec[4], ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+  assert.equal(dec.flat().filter(Boolean).length, 31);
+  const feb = monthGrid('2027-02-01');   // 1 Feb 2027 is a Monday: no empty cell before it
+  assert.equal(feb[0]![0], '2027-02-01');
+  assert.equal(feb.flat().filter(Boolean).length, 28);
+  assert.equal(shiftMonth('2026-12-31', 1), '2027-01-01');
+  assert.equal(shiftMonth('2027-01-15', -1), '2026-12-01');
+  assert.equal(inDateRange('2026-12-30', '2026-12-30', null), true);
+  assert.equal(inDateRange('2026-12-29', '2026-12-30', null), false);
+  assert.equal(inDateRange('2027-01-05', null, '2027-01-04'), false);
+  assert.equal(inDateRange('2026-13-01'), false);
+});

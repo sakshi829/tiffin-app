@@ -29,7 +29,7 @@ export default function DaysOff() {
       <Stack.Screen options={{ title: tr('Days off') }} />
       <Card>
         <H2>{tr('Close the kitchen')}</H2>
-        <DateField label={tr('Date')} value={date} onChange={setDate} />
+        <DateField label={tr('Date')} value={date} onChange={setDate} min={istToday()} />
         <Chips value={slot} onChange={setSlot} options={[
           { value: 'all', label: 'Whole day' }, { value: 'lunch', label: 'Lunch only' }, { value: 'dinner', label: 'Dinner only' },
         ]} />

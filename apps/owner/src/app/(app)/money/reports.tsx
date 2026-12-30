@@ -56,8 +56,8 @@ export default function Reports() {
       ]} />
       {period === 'custom' ? (
         <Card>
-          <DateField label={tr('From')} value={cFrom} onChange={setCFrom} />
-          <DateField label={tr('To')} value={cTo} onChange={setCTo} />
+          <DateField label={tr('From')} value={cFrom} onChange={setCFrom} max={istToday()} />
+          <DateField label={tr('To')} value={cTo} onChange={setCTo} min={cFrom || null} max={istToday()} />
           <Muted>{tr('Up to about 13 months at a time.')}</Muted>
         </Card>
       ) : null}

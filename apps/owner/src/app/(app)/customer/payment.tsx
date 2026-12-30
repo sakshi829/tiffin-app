@@ -45,7 +45,7 @@ export default function RecordPayment() {
         {method === 'upi' || method === 'bank' ? (
           <Field label={tr('UTR / reference (optional)')} value={utr} onChangeText={setUtr} autoCapitalize="characters" maxLength={30} />
         ) : null}
-        <DateField label={tr('Paid on')} value={paidOn} onChange={setPaidOn} />
+        <DateField label={tr('Paid on')} value={paidOn} onChange={setPaidOn} max={istToday()} />
         <Field label={tr('Note (optional)')} value={note} onChangeText={setNote} maxLength={300} />
       </Card>
       <Muted>{tr('The payment is added to their account immediately and cannot be deleted. Mistakes are corrected with an adjustment.')}</Muted>

@@ -3,7 +3,7 @@ import { Linking, Share } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import {
-  formatDate, formatRupees, isIsoDate, istToday, monthRange, parseRupeesToPaise, statementHtml, whatsappLink, type Statement,
+  formatDate, formatRupees, isIsoDate, istToday, monthRange, parseRupeesToPaise, statementHtml, whatsappLink, type Statement, addDays,
 } from '@amruta/shared';
 import { shareHtmlAsPdf, useT } from '@amruta/app-core';
 import { AppError, rpc } from '../../../lib/api';
@@ -89,8 +89,8 @@ export default function StatementScreen() {
     <Screen>
       <Stack.Screen options={{ title: tr('Statement') }} />
       <Card>
-        <DateField label={tr('From')} value={from} onChange={setFrom} />
-        <DateField label={tr('To')} value={to} onChange={setTo} />
+        <DateField label={tr('From')} value={from} onChange={setFrom} max={istToday()} />
+        <DateField label={tr('To')} value={to} onChange={setTo} min={from || null} max={addDays(istToday(), 31)} />
       </Card>
       {statement.isLoading ? <Loading /> : null}
       <ErrorText error={statement.error} />

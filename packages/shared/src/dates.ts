@@ -84,3 +84,28 @@ export function parseTime(input: string): string | null {
   } else if (h > 23) return null;
   return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
 }
+
+/**
+ * Calendar page for the month containing `date`: weeks from Monday to Sunday, each a list of 7 ISO dates
+ * or null for days of the neighbouring months (used by the date picker).
+ */
+export function monthGrid(date: IsoDate): (IsoDate | null)[][] {
+  const { from, to } = monthRange(date);
+  const lead = isoWeekday(from) - 1;   // empty cells before the 1st (week starts Monday)
+  const days: (IsoDate | null)[] = Array.from({ length: lead }, () => null);
+  for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  while (days.length % 7) days.push(null);
+  return Array.from({ length: days.length / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+}
+
+/** First day of the month before/after the one containing `date` (n = -1 / +1). */
+export function shiftMonth(date: IsoDate, n: number): IsoDate {
+  const [y, m] = date.split('-').map(Number) as [number, number];
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  return t.toISOString().slice(0, 10);
+}
+
+/** Is `date` inside the allowed range (either end optional)? */
+export function inDateRange(date: IsoDate, min?: IsoDate | null, max?: IsoDate | null): boolean {
+  return isIsoDate(date) && (!min || date >= min) && (!max || date <= max);
+}

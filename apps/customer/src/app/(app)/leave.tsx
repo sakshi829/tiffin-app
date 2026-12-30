@@ -28,8 +28,8 @@ export default function Leave() {
     <Screen>
       <Stack.Screen options={{ title: tr('Going on leave') }} />
       <Card>
-        <DateField label={tr('From')} value={from} onChange={setFrom} />
-        <DateField label={tr('To (last day of leave)')} value={to} onChange={setTo} />
+        <DateField label={tr('From')} value={from} onChange={setFrom} min={istToday()} max={addDays(istToday(), 92)} />
+        <DateField label={tr('To (last day of leave)')} value={to} onChange={setTo} min={isIsoDate(from) && from > istToday() ? from : istToday()} max={addDays(isIsoDate(from) ? from : istToday(), 92)} />
         <Chips value={slot} onChange={setSlot} options={[
           { value: 'both', label: tr('Lunch & dinner') }, { value: 'lunch', label: tr('Lunch only') }, { value: 'dinner', label: tr('Dinner only') },
         ]} />
