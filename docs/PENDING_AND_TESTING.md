@@ -180,17 +180,17 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
 - [x] **G7. Extras:** Extras → Egg + 1 → Bhakri + 2.
   **Test:** prices shown match the menu; the card lists them; **Owner app › Packing** shows them. Remove one → it disappears.
   *Passed 30 Dec 2026 on staging: chosen on screen, total updated, leaving asked first, Save extras returned to Today with "Bhakri × 2, Egg × 1 · Extras ₹35".*
-- [ ] **G8. Server enforces the cutoff:** keep the Extras screen open across the cutoff time, then tap +.
+- [x] **G8. Server enforces the cutoff:** keep the Extras screen open across the cutoff time, then tap +. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** "Too late: the time for changes has passed." (The phone clock does not matter: also try changing the phone's time.)
 - [x] **G9. Skip + Undo:** before the cutoff tap Skip → "Undo" appears for 5 seconds → tap it.
   **Test:** meal is back to "Coming". Skip again and wait: the "I want it back" button stays until the cutoff.
   *Passed 30 Dec 2026 on staging: Skip showed Skipped with Undo / "I want it back".*
-- [ ] **G10. Late skip:** after the cutoff tap "Can't take it".
+- [x] **G10. Late skip:** after the cutoff tap "Can't take it". _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** a warning explains the rule → "Skip anyway". First late skip of the month: no charge in Bills. Second late skip (another day): charged per the rule.
 - [x] **G11. Leave:** Going on leave → next 3 days → Pause.
   **Test:** "Done: N meals paused"; My meals shows them Skipped; Owner app shows them as skipped; Cancel in "My leave" brings them back.
   *Passed 30 Dec 2026 on staging: leave screen paused the chosen days. Date boxes now also have a calendar pop-up (T135).*
-- [ ] **G12. Box:** after the owner marks a meal Delivered, open it → "Where did you keep the box?" → Save.
+- [x] **G12. Box:** after the owner marks a meal Delivered, open it → "Where did you keep the box?" → Save. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** the card shows "Box kept at: …" (owner/staff view comes in Phase 3b; meanwhile check Supabase table `box_movements`).
 - [x] **G13. Pay by UPI:** Bills → Pay by UPI → amount pre-filled with what's due → "Open UPI app" (opens your UPI app with amount and note; **don't actually pay if testing**) → enter a test UTR → Send.
   **Test:** Bills shows it as "Checking"; Owner app › Money › To confirm shows it. Confirm → customer balance drops and shows "Received". Try a second payment with a reason-rejection → customer sees "Not received" and the reason. Same UTR twice → "already been used".
@@ -198,11 +198,11 @@ Prepare: in the **Owner app** create a test customer "Test One" with a lunch pla
 - [x] **G14. Food notes:** Me → "no onion" → Save.
   **Test:** Owner app › Packing shows "Note: no onion".
   *Passed 30 Dec 2026 on staging: "No Onion" saved in Me; owner Today › Packing shows "Note: No Onion" under Test one.*
-- [ ] **G15. Two customers stay separate:** create Test Two with another email and invite.
+- [x] **G15. Two customers stay separate:** create Test Two with another email and invite.
   **Test:** each phone shows only its own meals, bills and places. (Also proven by the automated tests.)
-- [ ] **G16. Sign out on all devices:** sign in on phone + laptop browser → on the phone tap "Sign out on all my devices".
+- [x] **G16. Sign out on all devices:** sign in on phone + laptop browser → on the phone tap "Sign out on all my devices".
   **Test:** the browser asks to sign in again after its next refresh / reload.
-- [ ] **G17. Web on a laptop:** `npx expo start`, press `w`.
+- [x] **G17. Web on a laptop:** `npx expo start`, press `w`.
   **Test:** the same flows work in the browser.
 
 ## H. Phase 3b (staff app) on a real phone
@@ -211,29 +211,29 @@ Why not done here: needs your Supabase project and a phone. Here the staff app w
 
 Prepare: Owner app › More › Staff › create a **Delivery** invite and a **Kitchen** invite. Owner app › Menu › a tiffin type › write **packing instructions**. Have 2 test customers with lunch today, and in Owner app › Today › Delivery tap "assign all to" the delivery person.
 
-- [ ] **H1. Run it:** `apps/staff/.env.local` (same staging URL + anon key), then `cd apps/staff && npx expo start`.
+- [x] **H1. Run it:** `apps/staff/.env.local` (same staging URL + anon key), then `cd apps/staff && npx expo start`. _(Staging, 30 Dec 2026: joined as Test Driver.)_
   **Test:** "Amruta's Kitchen · Staff" sign-in screen.
-- [ ] **H2. Join with the delivery code** (new email).
+- [x] **H2. Join with the delivery code** (new email). _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** tabs **Work, Boxes, Me**. A **customer** code here says "for the other app… still valid" and stays usable.
-- [ ] **H3. Join with the kitchen code** (another email / phone).
+- [x] **H3. Join with the kitchen code** (another email / phone). _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** tabs **Work, Me** only (no Boxes); Work shows **Packing**, never Delivery.
-- [ ] **H4. Packing:** totals by tiffin type, extras, **your packing instructions**, per-person list with food notes; Tomorrow works too.
+- [x] **H4. Packing:** totals by tiffin type, extras, **your packing instructions**, per-person list with food notes; Tomorrow works too. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** numbers match Owner app › Today › Kitchen. **No prices anywhere.**
-- [ ] **H5. Route:** grouped by place with your directions; only orders assigned to this person.
+- [x] **H5. Route:** grouped by place with your directions; only orders assigned to this person. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** a customer assigned to someone else is not shown. Phone/Call is hidden until you turn on "Can see phone numbers" in Owner › Staff (then shown for **today only**).
-- [ ] **H6. Delivered / Not found:** tap a customer → Delivered; another → reason → Mark not found.
+- [x] **H6. Delivered / Not found:** tap a customer → Delivered; another → reason → Mark not found. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** Owner app › Today shows Delivered / Not delivered, the customer's Bills show the meal charged only for the delivered one.
 - [ ] **H7. No signal:** turn on Airplane mode → tap Delivered for one customer.
   **Test:** card shows "Delivered (sending…)" and "1 update waiting for signal". Turn Airplane mode off → within 30 s (or "Send now") it disappears and Owner app shows Delivered. Close and reopen the app while offline: the update is still waiting.
 - [ ] **H8. Read aloud:** on Route and Packing, tap "Read aloud".
   **Test:** the phone speaks the list in an Indian English voice if installed (otherwise the default voice); "Stop reading" stops.
-- [ ] **H9. Boxes:** customer app › that meal › "Where did you keep the box?" → "Nurse station".
+- [x] **H9. Boxes:** customer app › that meal › "Where did you keep the box?" → "Nurse station". _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** Staff › Boxes shows it under "Customer told us where"; Owner › More › Boxes not back shows it. Staff taps Collected → it disappears from both.
-- [ ] **H10. Shift:** Me → Check in → Check out.
+- [x] **H10. Shift:** Me → Check in → Check out. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** Owner › Staff shows "On shift since …" while checked in. Owner turns the person **off** → their app shows "Access removed" and the shift is closed.
-- [ ] **H11. Owner account in the Staff app:** sign in with the owner email.
+- [x] **H11. Owner account in the Staff app:** sign in with the owner email. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** "This is the owner account: please use the AK Owner app."
-- [ ] **H12. Sign out with unsent updates:** offline, mark one delivered, then Me → Sign out.
+- [x] **H12. Sign out with unsent updates:** offline, mark one delivered, then Me → Sign out. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** a warning says the update will be lost; tapping again signs out.
 
 ## I. Phase 4 (notifications) on Supabase and phones
@@ -491,7 +491,7 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
   **Test:** within 15 minutes the customer gets "Where is your lunch box?" and Today shows **"Where is your tiffin box?"** at the top with "Lunch box · <date>".
 - [ ] **R2. Kept at my delivery place:** tap it.
   **Test:** "✓ Thank you! We will collect it from there.", the card goes; Owner › More › Boxes not back shows "Kept at: <place>"; Staff app › Boxes shows it under "Customer told us where".
-- [ ] **R3. Not there:** Staff app › Boxes › tap the customer › **Not there** (or owner: Boxes not back › Not there).
+- [x] **R3. Not there:** Staff app › Boxes › tap the customer › **Not there** (or owner: Boxes not back › Not there). _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** the customer gets "Box not found …"; the card is back with "We could not find it where you said. Where is it now?"; "Kept somewhere else" → type a place → Save.
 - [ ] **R4. Reminders:** leave one box unanswered.
   **Test:** "Please return your tiffin box" arrives once after 9 AM and once after 7 PM (not more), in the customer's language.
@@ -504,11 +504,11 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
 
 ## S. Payments: exact amount, part payment, tips (T138) on staging
 
-- [ ] **S1. Exact amount:** a customer with something due opens Bills › Pay by UPI.
+- [x] **S1. Exact amount:** a customer with something due opens Bills › Pay by UPI.
   **Test:** "To pay ₹…" with **no box to change it**; with nothing due: "Nothing to pay right now."
-- [ ] **S2. Tip:** tap ₹20 (or Other) → "Total to send: … (₹… + ₹20 tip)" → enter a test UTR → Send (don't really pay).
+- [x] **S2. Tip:** tap ₹20 (or Other) → "Total to send: … (₹… + ₹20 tip)" → enter a test UTR → Send (don't really pay). _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** owner Money › To confirm shows "(₹… + ₹20 tip)"; after Confirm the customer's due goes down by the bill part only, and Money shows **Tip box: To share with the team: ₹20**.
-- [ ] **S3. Tip box:** Money › Open tip box → Amount shared ₹20, "How it was shared" → Save.
+- [x] **S3. Tip box:** Money › Open tip box → Amount shared ₹20, "How it was shared" → Save. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** "Collected ₹20 · Shared ₹20" and the share-out is listed.
 - [ ] **S4. Part payment:** owner › customer page › Part payment › Allow part payment → e.g. ₹50 now, "Due by a date".
   **Test:** the customer gets "Part payment allowed"; Pay shows "The kitchen allowed you to pay now ₹50" with the rest and its date; after paying + Confirm the rest is still due; no late fee on it before that date.
@@ -519,9 +519,9 @@ Prepare: Owner › More › Business & rules › **Tiffin box returns**. For tes
 
 - [ ] **T1. Kitchen default:** Settings › Business & rules › **Bills** → "Every month" or "Every week (Mon–Sun)", and "Make bills automatically" (authenticator code).
   **Test:** Money › Bills says "Made automatically on the 1st morning…" (or "every Monday morning…").
-- [ ] **T2. One customer weekly:** owner › Test one's page › **Bills** → "Every week (Mon–Sun)".
+- [x] **T2. One customer weekly:** owner › Test one's page › **Bills** → "Every week (Mon–Sun)".
   **Test:** the customer gets "Bill period changed"; their Bills tab says "You get a bill every week (Monday to Sunday)."
-- [ ] **T3. Customer asks:** customer › Bills tab › **Ask for a bill every month** (note optional) → Send request.
+- [x] **T3. Customer asks:** customer › Bills tab › **Ask for a bill every month** (note optional) → Send request. _(Checked by Claude in Chrome on the local test copy, 30 Dec 2026.)_
   **Test:** owner gets "Bill period request"; Money › Bills lists it → tap → Decline with a reason (customer sees the reason), ask again → Accept (period changes).
 - [ ] **T4. Automatic bills:** on Mon 4 Jan (weekly) / Fri 1 Jan (monthly) at about 10:00 the bills appear by themselves.
   **Test:** customer gets "Your bill is ready"; owner customer page › Bills lists it. Or tap **Money › Make due bills now** to make due ones at once.

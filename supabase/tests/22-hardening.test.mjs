@@ -197,6 +197,44 @@ test('cancelling a closure brings back each meal as it was: a skipped meal stays
   assert.deepEqual(await st(b.id), { status: 'scheduled', status_before_closure: null });
 });
 
+test('undoing a day off keeps a meal taken back from a leave; leaves made or cancelled while closed still count', async () => {
+  const { w, t, u } = await fresh();
+  const st = async (o) => (await t.sql('select status from public.orders where id = $1', [o.id]))[0].status;
+  const dayOff = (date) => t.call(u.owner, 'public.owner_add_closure($1, $2::date, $3, $4)', [w.k1, date, 'lunch', 'Test']);
+  const undo = (cl) => t.call(u.owner, 'public.owner_cancel_closure($1)', [cl]);
+  // found on staging: leave 3-5 Dec, "I want it back" for 3 Dec, day off on 3 Dec, undo -> must be wanted again
+  await t.call(u.custA, 'public.customer_skip_range($1, $2::date, $3::date, null)', [w.k1, '2026-12-03', '2026-12-05']);
+  const a3 = await w.order(w.cust.A, '2026-12-03', 'lunch');
+  assert.equal(await st(a3), 'skipped');
+  await t.call(u.custA, 'public.customer_unskip_meal($1)', [a3.id]);
+  let cl = await dayOff('2026-12-03');
+  assert.equal(await st(a3), 'cancelled_closure');
+  await undo(cl);
+  assert.equal(await st(a3), 'scheduled');
+  // a day of the same leave that stayed skipped comes back skipped
+  const a4 = await w.order(w.cust.A, '2026-12-04', 'lunch');
+  cl = await dayOff('2026-12-04');
+  await undo(cl);
+  assert.equal(await st(a4), 'skipped');
+  // leave taken while the kitchen was closed: skipped after undo
+  const b6 = await w.order(w.cust.B, '2026-12-06', 'lunch');
+  cl = await dayOff('2026-12-06');
+  await t.sql(`select pg_sleep(0.01)`);
+  await t.call(u.custB, 'public.customer_skip_range($1, $2::date, $3::date, null)', [w.k1, '2026-12-06', '2026-12-06']);
+  await undo(cl);
+  assert.equal(await st(b6), 'skipped');
+  // leave cancelled while the kitchen was closed: wanted after undo
+  const r = await t.call(u.custB, 'public.customer_skip_range($1, $2::date, $3::date, null)', [w.k1, '2026-12-07', '2026-12-07']);
+  const b7 = await w.order(w.cust.B, '2026-12-07', 'lunch');
+  assert.equal(await st(b7), 'skipped');
+  cl = await dayOff('2026-12-07');
+  // cancelled_at uses the app clock (fixed in tests); put the day off on that clock too, a minute earlier
+  await t.sql(`update public.closures set created_at = app.now() - interval '1 minute' where id = $1`, [cl]);
+  await t.call(u.custB, 'public.customer_cancel_skip_range($1)', [r.skip_id ?? r.id]);
+  await undo(cl);
+  assert.equal(await st(b7), 'scheduled');
+});
+
 // ------------------------------------------------------------------ 5. early delivery (LOW)
 test('a meal cannot be marked delivered before the customer\'s free-skip cutoff', async () => {
   const { w, t, u } = await fresh();

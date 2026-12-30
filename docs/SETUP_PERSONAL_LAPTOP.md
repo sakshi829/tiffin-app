@@ -154,11 +154,11 @@ Tick every line before using the app with real customers:
 - [ ] Customers: add 2 test customers, give each a lunch and/or dinner plan, and check Today shows them for today .. +7 days.
 - [ ] Create an invite code (shown once). Use it in the Customer app (section G of PENDING_AND_TESTING.md).
 - [ ] Today › Delivery: mark one delivered, one not delivered (with reason), one skipped. Customers › balance changes only for the delivered one.
-- [ ] Record a cash payment; tap Save twice quickly and check only one payment appears.
-- [ ] Statement: shows opening, meals, extras, payment and the right balance; "Save as bill" works once for the same dates.
-- [ ] Days off: add one for tomorrow's lunch. Today (tomorrow) shows those meals as Closed. Undo restores them.
-- [ ] Change an item price from tomorrow: today's already-cut-off meals keep the old price; later ones show the new one.
-- [ ] Run `supabase/tests/verify_live.sql` again (all zero rows / `ok`).
+- [x] Record a cash payment; tap Save twice quickly and check only one payment appears. _(Staging 30 Dec: one payment saved; the button turns off after the first tap.)_
+- [x] Statement: shows opening, meals, extras, payment and the right balance; "Save as bill" works once for the same dates. _(Staging 30 Dec: second Save as bill refused.)_
+- [x] Days off: add one for tomorrow's lunch. Today (tomorrow) shows those meals as Closed. Undo restores them. _(Staging 30 Dec: found and fixed that Undo lost a meal taken back from a leave, migration 3200.)_
+- [x] Change an item price from tomorrow: today's already-cut-off meals keep the old price; later ones show the new one. _(Staging 30 Dec: Veg Standard 80→85 from today, cut-off meals kept ₹80, set back to ₹80.)_
+- [x] Run `supabase/tests/verify_live.sql` again (all zero rows / `ok`). _(Staging 30 Dec: ok.)_
 
 Note anything that looks wrong and give it to Claude in the next session.
 
